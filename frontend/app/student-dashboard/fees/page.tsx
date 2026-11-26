@@ -7,6 +7,7 @@ import {
   Receipt, X, Check, Printer, Building2, Loader2
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { formatMoney, useSchoolCurrency } from "@/lib/market";
 import { useBodyScrollLock } from "@/lib/use-body-scroll-lock";
 import { ModalPortal } from "@/components/ui/modal-portal";
 
@@ -73,6 +74,7 @@ interface StudentProfile {
 }
 
 export default function StudentFees() {
+  const currency = useSchoolCurrency();
   const [invoices, setInvoices] = useState<FeeInvoiceItem[]>([]);
   const [summaryData, setSummaryData] = useState<FeeSummaryResponse | null>(null);
   const [feeStructures, setFeeStructures] = useState<FeeStructureItem[]>([]);
@@ -109,7 +111,7 @@ export default function StudentFees() {
           roll_number: statsRes.student.roll_number || "—",
           class_name: statsRes.student.class_name || "Enrolled Class",
           section_name: statsRes.student.section_name || "",
-          school_name: statsRes.student.school_name || "Oakridge Grammar School",
+          school_name: statsRes.student.school_name || "",
           parent_name: statsRes.student.parent_name || "Guardian",
         });
       }
@@ -201,7 +203,7 @@ export default function StudentFees() {
         {[
           {
             label: "Total Billed",
-            value: `PKR ${(summaryData?.summary?.billed || 0).toLocaleString()}`,
+            value: `${formatMoney(summaryData?.summary?.billed || 0, currency)}`,
             sub: `${summaryData?.summary?.invoice_count || invoices.length} total fee invoices`,
             icon: Receipt,
             color: "text-[#C4993C]",
@@ -209,7 +211,7 @@ export default function StudentFees() {
           },
           {
             label: "Amount Cleared",
-            value: `PKR ${(summaryData?.summary?.paid || 0).toLocaleString()}`,
+            value: `${formatMoney(summaryData?.summary?.paid || 0, currency)}`,
             sub: summaryData?.summary?.collection_rate !== null && summaryData?.summary?.collection_rate !== undefined
               ? `${summaryData.summary.collection_rate}% settled`
               : "Bank & online receipts",
@@ -219,7 +221,7 @@ export default function StudentFees() {
           },
           {
             label: "Balance Due",
-            value: `PKR ${(summaryData?.summary?.due || 0).toLocaleString()}`,
+            value: `${formatMoney(summaryData?.summary?.due || 0, currency)}`,
             sub: summaryData?.summary?.overdue_count ? `${summaryData.summary.overdue_count} overdue invoices` : "All dues in grace period",
             icon: AlertCircle,
             color: "text-amber-700",
@@ -253,7 +255,7 @@ export default function StudentFees() {
             {feeStructures.map((f) => (
               <div key={f.id} className="p-4 rounded-xl bg-[#FAF8F5] border border-[#EBE8E2]">
                 <span className="text-[#8C877D] font-medium block mb-1">{f.name}</span>
-                <div className="font-bold text-sm text-[#23201B]">PKR {Number(f.amount).toLocaleString()}</div>
+                <div className="font-bold text-sm text-[#23201B]">{formatMoney(f.amount, currency)}</div>
                 <div className="text-[10px] text-[#706B62] mt-0.5">{f.frequency || "Termly"}</div>
               </div>
             ))}
@@ -315,10 +317,10 @@ export default function StudentFees() {
                     <td className="py-4 px-6 font-mono font-bold text-[#996B1E]">{inv.invoice_number || `INV-${inv.id}`}</td>
                     <td className="py-4 px-6 font-bold text-[#23201B]">{inv.title || inv.fee_structure?.name || "Tuition Fee"}</td>
                     <td className="py-4 px-6 text-right font-mono font-bold text-sm text-[#23201B]">
-                      PKR {Number(inv.amount).toLocaleString()}
+                      {formatMoney(inv.amount, currency)}
                     </td>
                     <td className="py-4 px-6 text-right font-mono text-[#706B62]">
-                      PKR {Number(inv.paid_amount || 0).toLocaleString()}
+                      {formatMoney(inv.paid_amount || 0, currency)}
                     </td>
                     <td className="py-4 px-6 text-center text-[#706B62]">{inv.due_date || "—"}</td>
                     <td className="py-4 px-6 text-center">
@@ -405,7 +407,7 @@ export default function StudentFees() {
                   {/* Bank Account */}
                   <div className="bg-[#FAF8F5] p-2 rounded-lg border border-[#EBE5D9] text-[10px] space-y-0.5">
                     <div><strong>Bank:</strong> Habib Bank Limited (HBL) / Allied Bank</div>
-                    <div><strong>A/C Title:</strong> {studentProfile?.school_name || "Oakridge Educational Trust"}</div>
+                    <div><strong>A/C Title:</strong> {studentProfile?.school_name || ""}</div>
                     <div><strong>A/C No:</strong> 0129-883719-01</div>
                     <div className="text-[#996B1E] font-mono"><strong>Challan #:</strong> {activeInvoice.invoice_number || `INV-${activeInvoice.id}`}</div>
                   </div>
@@ -424,17 +426,17 @@ export default function StudentFees() {
                     <tbody>
                       <tr>
                         <td className="py-0.5">{activeInvoice.title || "Tuition Fee"}:</td>
-                        <td className="text-right font-mono">PKR {Number(activeInvoice.amount).toLocaleString()}</td>
+                        <td className="text-right font-mono">{formatMoney(activeInvoice.amount, currency)}</td>
                       </tr>
                       {activeInvoice.paid_amount > 0 && (
                         <tr>
                           <td className="py-0.5 text-emerald-700">Less Paid:</td>
-                          <td className="text-right font-mono text-emerald-700">- PKR {Number(activeInvoice.paid_amount).toLocaleString()}</td>
+                          <td className="text-right font-mono text-emerald-700">- {formatMoney(activeInvoice.paid_amount, currency)}</td>
                         </tr>
                       )}
                       <tr className="font-bold border-t border-[#EBE5D9] text-[#23201B]">
                         <td className="py-1">Net Payable:</td>
-                        <td className="text-right font-mono text-emerald-700">PKR {Number(activeInvoice.due_amount ?? activeInvoice.amount).toLocaleString()}</td>
+                        <td className="text-right font-mono text-emerald-700">{formatMoney(activeInvoice.due_amount ?? activeInvoice.amount, currency)}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -453,7 +455,7 @@ export default function StudentFees() {
             </div>
 
             <div className="flex justify-between items-center pt-4 mt-2 border-t border-[#EBE5D9] text-xs text-[#706B62]">
-              <span>Note: A late surcharge of PKR 500 will apply if paid after the stipulated due date.</span>
+              <span>Please pay by the due date shown above. Late payment terms follow your school's fee policy.</span>
               <button
                 onClick={() => setIsChallanModalOpen(false)}
                 className="px-5 py-2 rounded-xl bg-[#23201B] text-white text-xs font-bold"
@@ -473,7 +475,7 @@ export default function StudentFees() {
               <div>
                 <h3 className="font-bold text-[#23201B] text-base font-sora">Tuition Fee Checkout</h3>
                 <p className="text-xs text-[#8C877D]">
-                  {payModal.invoice_number || `INV-${payModal.id}`} • PKR {Number(payModal.due_amount ?? payModal.amount).toLocaleString()}
+                  {payModal.invoice_number || `INV-${payModal.id}`} • {formatMoney(payModal.due_amount ?? payModal.amount, currency)}
                 </p>
               </div>
               <button onClick={() => setPayModal(null)} className="text-[#8C877D] hover:text-[#23201B]">
@@ -530,7 +532,7 @@ export default function StudentFees() {
                   type="submit"
                   className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#C4993C] to-[#D4A843] text-white text-xs font-bold shadow-md hover:from-[#B3882B] hover:to-[#C4993C]"
                 >
-                  Confirm PKR {Number(payModal.due_amount ?? payModal.amount).toLocaleString()}
+                  Confirm {formatMoney(payModal.due_amount ?? payModal.amount, currency)}
                 </button>
               </div>
             </form>

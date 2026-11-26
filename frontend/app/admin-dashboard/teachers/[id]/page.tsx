@@ -9,12 +9,14 @@ import {
   Loader2, AlertCircle
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { formatMoney, useSchoolCurrency } from "@/lib/market";
 
 interface Props {
   params: Promise<{ id: string }>;
 }
 
 export default function TeacherDetailPage({ params }: Props) {
+  const currency = useSchoolCurrency();
   const resolvedParams = use(params);
   const teacherId = resolvedParams.id;
 
@@ -179,7 +181,7 @@ export default function TeacherDetailPage({ params }: Props) {
             <div className="text-center px-3">
               <span className="text-[10px] font-bold text-[#8C847B] uppercase block">Monthly Salary</span>
               <div className="font-serif font-bold text-xl text-[#23201B]">
-                PKR {Number(teacher.salary || 0).toLocaleString()}
+                {formatMoney(teacher.salary || 0, currency)}
               </div>
               <span className="text-[9px] text-emerald-700 font-bold">Status: {teacher.salary_status || "Active"}</span>
             </div>
@@ -324,7 +326,7 @@ export default function TeacherDetailPage({ params }: Props) {
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
               <span className="text-xs text-slate-500">Base Monthly Salary</span>
               <div className="text-xl font-bold font-sora text-slate-900 mt-1">
-                PKR {Number(teacher.salary || 0).toLocaleString()}
+                {formatMoney(teacher.salary || 0, currency)}
               </div>
             </div>
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">

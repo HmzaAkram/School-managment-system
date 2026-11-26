@@ -8,7 +8,7 @@ const steps = [
     num: "01",
     icon: "⚙️",
     title: "Set Up Your School",
-    desc: "Add your classes, teachers, and students. Import existing data via CSV in minutes.",
+    desc: "Add your classes, teachers and students from one simple admin panel.",
     accent: "from-[#C4993C] to-[#A37C27]",
   },
   {

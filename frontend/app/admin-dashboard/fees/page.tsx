@@ -7,6 +7,7 @@ import {
   Loader2, AlertCircle, Trash2, FileText, ArrowRight, Sparkles, Send
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { formatMoney, useSchoolCurrency } from "@/lib/market";
 import { useBodyScrollLock } from "@/lib/use-body-scroll-lock";
 import { ModalPortal } from "@/components/ui/modal-portal";
 
@@ -60,6 +61,7 @@ interface ClassOption {
 }
 
 export default function AdminFees() {
+  const currency = useSchoolCurrency();
   const [activeTab, setActiveTab] = useState<"fees" | "invoices" | "expenses" | "overview">("invoices");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -355,7 +357,7 @@ export default function AdminFees() {
             </div>
           </div>
           <div className="text-2xl font-serif font-bold text-emerald-700">
-            PKR {totalFeesCollected.toLocaleString()}
+            {formatMoney(totalFeesCollected, currency)}
           </div>
           <span className="text-[10px] text-emerald-600 font-bold mt-1 block">
             {payments.length} verified payment receipts
@@ -370,7 +372,7 @@ export default function AdminFees() {
             </div>
           </div>
           <div className="text-2xl font-serif font-bold text-red-700">
-            PKR {totalSchoolExpenses.toLocaleString()}
+            {formatMoney(totalSchoolExpenses, currency)}
           </div>
           <span className="text-[10px] text-[#706B62] mt-1 block">
             {expenses.length} operational outlays posted
@@ -385,7 +387,7 @@ export default function AdminFees() {
             </div>
           </div>
           <div className={`text-2xl font-serif font-bold ${netSurplus >= 0 ? "text-[#996B1E]" : "text-red-700"}`}>
-            PKR {netSurplus.toLocaleString()}
+            {formatMoney(netSurplus, currency)}
           </div>
           <span className="text-[10px] text-[#706B62] mt-1 block">Inflows minus operating outlays</span>
         </div>
@@ -398,7 +400,7 @@ export default function AdminFees() {
             </div>
           </div>
           <div className="text-2xl font-serif font-bold text-amber-700">
-            PKR {pendingDues.toLocaleString()}
+            {formatMoney(pendingDues, currency)}
           </div>
           <span className="text-[10px] text-amber-700 font-semibold mt-1 block">
             {overdueCount} student invoices with balance due
@@ -560,13 +562,13 @@ export default function AdminFees() {
                             {inv.month && <div className="text-[10px] text-slate-400 font-medium">{inv.month}</div>}
                           </td>
                           <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-700">
-                            PKR {Number(inv.amount).toLocaleString()}
+                            {formatMoney(inv.amount, currency)}
                           </td>
                           <td className="py-3.5 px-4 text-right font-mono text-emerald-700 font-semibold">
-                            PKR {Number(inv.paid_amount).toLocaleString()}
+                            {formatMoney(inv.paid_amount, currency)}
                           </td>
                           <td className="py-3.5 px-4 text-right font-mono font-bold text-amber-800">
-                            PKR {Number(inv.due_amount).toLocaleString()}
+                            {formatMoney(inv.due_amount, currency)}
                           </td>
                           <td className="py-3.5 px-3 text-center text-[#706B62] font-mono text-[11px]">
                             {inv.due_date || "—"}
@@ -649,7 +651,7 @@ export default function AdminFees() {
                       <td className="py-4 px-3 text-center text-[#706B62] font-mono">{fee.payment_date}</td>
                       <td className="py-4 px-3 text-center font-semibold text-[#4A453E]">{fee.payment_method}</td>
                       <td className="py-4 px-5 text-right font-mono font-bold text-sm text-emerald-700">
-                        PKR {Number(fee.amount).toLocaleString()}
+                        {formatMoney(fee.amount, currency)}
                       </td>
                       <td className="py-4 px-3 text-center">
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -710,7 +712,7 @@ export default function AdminFees() {
                       <td className="py-4 px-3 text-center text-[#706B62] font-mono">{exp.expense_date}</td>
                       <td className="py-4 px-3 text-center font-semibold text-[#4A453E]">{exp.payment_method}</td>
                       <td className="py-4 px-5 text-right font-mono font-bold text-sm text-red-600">
-                        - PKR {Number(exp.amount).toLocaleString()}
+                        - {formatMoney(exp.amount, currency)}
                       </td>
                       <td className="py-4 px-3 text-center">
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -742,7 +744,7 @@ export default function AdminFees() {
               <div className="p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200">
                 <span className="text-xs font-bold uppercase text-emerald-800 tracking-wider block mb-1">Gross Tuition Inflows</span>
                 <div className="font-serif font-bold text-2xl text-emerald-800">
-                  PKR {totalFeesCollected.toLocaleString()}
+                  {formatMoney(totalFeesCollected, currency)}
                 </div>
                 <p className="text-[11px] text-emerald-700 mt-1">
                   From {payments.length} student payment receipts
@@ -752,7 +754,7 @@ export default function AdminFees() {
               <div className="p-5 rounded-2xl bg-red-50/60 border border-red-200">
                 <span className="text-xs font-bold uppercase text-red-800 tracking-wider block mb-1">Operating Outflows</span>
                 <div className="font-serif font-bold text-2xl text-red-800">
-                  PKR {totalSchoolExpenses.toLocaleString()}
+                  {formatMoney(totalSchoolExpenses, currency)}
                 </div>
                 <p className="text-[11px] text-red-700 mt-1">
                   Faculty payroll, utility bills, campus supplies
@@ -762,7 +764,7 @@ export default function AdminFees() {
               <div className="p-5 rounded-2xl bg-[#FAF3E5] border border-[#EBE5D9]">
                 <span className="text-xs font-bold uppercase text-[#996B1E] tracking-wider block mb-1">Net Operating Surplus</span>
                 <div className={`font-serif font-bold text-2xl ${netSurplus >= 0 ? "text-[#996B1E]" : "text-red-700"}`}>
-                  PKR {netSurplus.toLocaleString()}
+                  {formatMoney(netSurplus, currency)}
                 </div>
                 <p className="text-[11px] text-[#706B62] mt-1">Live surplus balance from active database ledgers</p>
               </div>
@@ -809,7 +811,7 @@ export default function AdminFees() {
                   <option value="">All Classes (Batch for Entire School)</option>
                   {classes.map(c => (
                     <option key={c.id} value={c.id}>
-                      {c.name} {c.section ? `(${c.section})` : ''} — Fee: PKR {c.monthly_fee || 5000}
+                      {c.name} {c.section ? `(${c.section})` : ''} — Fee: {formatMoney(c.monthly_fee || 5000, currency)}
                     </option>
                   ))}
                 </select>
@@ -900,7 +902,7 @@ export default function AdminFees() {
                   <option value="">-- Choose Pending Invoice --</option>
                   {invoices.map(inv => (
                     <option key={inv.id} value={inv.id}>
-                      {inv.invoice_number}: {inv.student_name} ({inv.class || 'Class'}) — Due: PKR {inv.due_amount}
+                      {inv.invoice_number}: {inv.student_name} ({inv.class || 'Class'}) — Due: {formatMoney(inv.due_amount, currency)}
                     </option>
                   ))}
                 </select>
@@ -908,7 +910,7 @@ export default function AdminFees() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-[#23201B] mb-1">Fee Amount (PKR) *</label>
+                  <label className="block font-bold text-[#23201B] mb-1">Fee Amount ({currency}) *</label>
                   <input
                     type="number"
                     required
@@ -1015,7 +1017,7 @@ export default function AdminFees() {
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[#23201B] mb-1">Amount (PKR) *</label>
+                  <label className="block font-bold text-[#23201B] mb-1">Amount ({currency}) *</label>
                   <input
                     type="number"
                     required

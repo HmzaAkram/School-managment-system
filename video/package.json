@@ -1,0 +1,22 @@
+{
+  "name": "skoolms-video",
+  "private": true,
+  "description": "Animated ad videos for Skoolms, rendered with Remotion.",
+  "scripts": {
+    "studio": "remotion studio",
+    "render:pk": "remotion render PakistanAd out/skoolms-pakistan-ad.mp4",
+    "still:pk": "remotion still PakistanAd out/pk-thumbnail.png --frame=470"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.543",
+    "@remotion/google-fonts": "4.0.543",
+    "@remotion/transitions": "^4.0.543",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.543"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "typescript": "5.9.3"
+  }
+}

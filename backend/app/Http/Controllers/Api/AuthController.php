@@ -156,6 +156,9 @@ class AuthController extends ApiController
             'role' => $user->role,
             'school_id' => $user->school_id,
             'school' => $user->school,
+            // The country pack this user's portal follows (currency, ID format, ...).
+            // Super admins have no school and work across countries.
+            'market' => $user->school?->countryPack(),
             'avatar' => $user->avatar,
             'phone' => $user->phone,
             'timezone' => $user->timezone,

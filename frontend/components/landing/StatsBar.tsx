@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useInView } from "framer-motion";
 import gsap from "gsap";
+import { publicMarket } from "@/lib/site";
 
 function CountUp({ target, suffix = "", separator = "" }: { target: number; suffix?: string; separator?: string }) {
   const [count, setCount] = useState(0);
@@ -30,13 +31,13 @@ function CountUp({ target, suffix = "", separator = "" }: { target: number; suff
 }
 
 const stats = [
-  { value: 500,   suffix: "+",     label: "Institutions Operating",  separator: "" },
-  { value: 120000, suffix: "+",    label: "Active Students & Parents", separator: "," },
-  { value: 99,    suffix: ".4%",   label: "Daily Attendance Accuracy", separator: "" },
-  { value: 100,   suffix: "%",     label: "Audit-Ready Financial Ledger", separator: "" },
+  { value: publicMarket().messageLanguages.length, suffix: "", label: "Languages for parent messages", separator: "" },
+  { value: 0,     suffix: "",      label: "Apps parents need to install", separator: "" },
+  { value: 1,     suffix: "",      label: "Tap to remind a parent", separator: "" },
+  { value: 4,     suffix: "",      label: "Portals: office, teachers, students, parents", separator: "" },
 ];
 
-const schools = ["Oakridge International", "Beaconhouse City", "Army Public Schools", "The City School", "Roots Millennium", "KGS Campus"];
+const schools = ["Private schools", "Academies", "Colleges", "Primary & Montessori"];
 
 export default function StatsBar() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -71,7 +72,7 @@ export default function StatsBar() {
         {/* Partner schools */}
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <span className="text-xs text-slate-400 uppercase tracking-widest font-mono">
-            Trusted by Leaders Across:
+            Made for:
           </span>
           <div className="flex flex-wrap items-center justify-center gap-3">
             {schools.map((sch, i) => (

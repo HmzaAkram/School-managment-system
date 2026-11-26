@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
 use App\Models\AuditLog;
+use App\Models\School;
+use App\Support\Countries;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
@@ -74,6 +76,45 @@ abstract class ApiController extends Controller
         } catch (\Throwable $e) {
             // auditing is best-effort
         }
+    }
+
+    /**
+     * The `country` query param for super admin views: an ISO code from
+     * config/countries.php, or null for "all countries". Anything else is a 422.
+     */
+    protected function countryFilter(Request $request): ?string
+    {
+        $value = strtoupper(trim((string) $request->query('country', '')));
+
+        if ($value === '' || $value === 'ALL') {
+            return null;
+        }
+
+        abort_unless(Countries::exists($value), 422, "Unknown country [{$value}].");
+
+        return $value;
+    }
+
+    /**
+     * The one currency that all schools in this view use, or null when the view
+     * spans schools in different currencies (money totals would be meaningless).
+     */
+    protected function singleCurrency(?string $country): ?string
+    {
+        if ($country !== null) {
+            return Countries::currency($country);
+        }
+
+        $currencies = School::query()->distinct()->pluck('country_code')
+            ->map(fn ($code) => Countries::currency($code))
+            ->unique()
+            ->values();
+
+        return match ($currencies->count()) {
+            0 => Countries::currency(Countries::defaultCode()),
+            1 => $currencies->first(),
+            default => null,
+        };
     }
 
     /** Build a date range from `from`/`to` (or `date`) query params. */

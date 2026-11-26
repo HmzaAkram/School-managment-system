@@ -7,10 +7,16 @@ import {
   Plus, X, Building2, Receipt, Calendar, Wallet, Check
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { formatMoney, whatsappLink } from "@/lib/market";
+import { useSuperAdminCountry, withCountry } from "@/lib/super-admin-country";
 import { useBodyScrollLock } from "@/lib/use-body-scroll-lock";
 import { ModalPortal } from "@/components/ui/modal-portal";
 
 export default function PaymentsPage() {
+  const { query, packFor } = useSuperAdminCountry();
+  // Currency of everything in view; null when the selected view mixes currencies.
+  const [viewCurrency, setViewCurrency] = useState<string | null>(null);
+  const viewMoney = (v: number) => (viewCurrency ? formatMoney(v, viewCurrency) : "Mixed currencies");
   const [searchTerm, setSearchTerm] = useState("");
   const [methodFilter, setMethodFilter] = useState("all");
   const [schools, setSchools] = useState<any[]>([]);
@@ -41,10 +47,11 @@ export default function PaymentsPage() {
     setLoading(true);
     try {
       const [schoolsRes, paymentsRes] = await Promise.all([
-        api.get("/super-admin/schools?per_page=100"),
-        api.get("/super-admin/payments?per_page=100"),
+        api.get(withCountry("/super-admin/schools?per_page=100", query)),
+        api.get(withCountry("/super-admin/payments?per_page=100", query)),
       ]);
       setSchools(schoolsRes?.data || []);
+      setViewCurrency(schoolsRes?.currency ?? null);
       setPayments(paymentsRes?.data || []);
       setPaymentTotals(paymentsRes?.totals || { total: 0, completed: 0, outstanding: 0 });
     } catch (err: any) {
@@ -56,7 +63,8 @@ export default function PaymentsPage() {
 
   useEffect(() => {
     loadData();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
 
   const totalMonthlySaaS = schools.reduce((acc, curr) => {
     const fee = (Number(curr.per_student_fee || 20) * Number(curr.saas_share_percent || 50)) / 100;
@@ -182,7 +190,7 @@ export default function PaymentsPage() {
             School Invoicing & SaaS Collections
           </h1>
           <p className="text-[#706B62] text-sm">
-            Record incoming bank wires, track school SaaS fee transactions, and verify account deposits in MySQL.
+            Record incoming bank wires, track school SaaS fee transactions, and verify account deposits.
           </p>
         </div>
 
@@ -216,7 +224,7 @@ export default function PaymentsPage() {
             </div>
           </div>
           <div className="text-2xl font-serif font-bold text-emerald-700">
-            PKR {totalCollectedAll.toLocaleString()}
+            {viewMoney(totalCollectedAll)}
           </div>
           <span className="text-[10px] text-[#706B62] mt-1 block">Accumulated across all school accounts</span>
         </div>
@@ -229,7 +237,7 @@ export default function PaymentsPage() {
             </div>
           </div>
           <div className="text-2xl font-serif font-bold text-[#23201B]">
-            PKR {Math.round(totalMonthlySaaS).toLocaleString()}
+            {viewMoney(Math.round(totalMonthlySaaS))}
           </div>
           <span className="text-[10px] text-[#706B62] mt-1 block">From {schools.length} onboarded school campuses</span>
         </div>
@@ -242,7 +250,7 @@ export default function PaymentsPage() {
             </div>
           </div>
           <div className="text-2xl font-serif font-bold text-red-700">
-            PKR {totalPendingAll.toLocaleString()}
+            {viewMoney(totalPendingAll)}
           </div>
           <span className="text-[10px] text-red-600 mt-1 font-semibold block">
             {schools.filter(s => Number(s.pending_amount || 0) > 0).length} schools with outstanding dues
@@ -389,7 +397,7 @@ export default function PaymentsPage() {
                       {/* Amount Transferred */}
                       <td className="py-4 px-4 text-right">
                         <div className="font-mono font-bold text-sm text-emerald-700">
-                          + PKR {Number(payment.amount || 0).toLocaleString()}
+                          + {formatMoney(payment.amount, payment.school?.currency)}
                         </div>
                       </td>
 
@@ -488,15 +496,15 @@ export default function PaymentsPage() {
                         </td>
 
                         <td className="py-4 px-4 text-right font-mono font-bold text-[#23201B]">
-                          PKR {totalContract.toLocaleString()}
+                          {formatMoney(totalContract, school.currency)}
                         </td>
 
                         <td className="py-4 px-4 text-right font-mono font-bold text-emerald-700">
-                          PKR {paid.toLocaleString()}
+                          {formatMoney(paid, school.currency)}
                         </td>
 
                         <td className="py-4 px-4 text-right font-mono font-bold text-red-700">
-                          PKR {pending.toLocaleString()}
+                          {formatMoney(pending, school.currency)}
                         </td>
 
                         <td className="py-4 px-3 text-center">
@@ -521,15 +529,32 @@ export default function PaymentsPage() {
                               <Plus size={12} /> Record
                             </button>
 
-                            <a
-                              href={`https://wa.me/923152123010?text=Dear%20${encodeURIComponent(school.principal_name || school.name)}%2C%20fee%20invoice%20for%20${encodeURIComponent(school.name)}%20(Due:%20PKR%20${pending.toLocaleString()})%20is%20ready.`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="p-1.5 rounded-lg border border-[#D9D4CC] bg-white hover:bg-[#FAF8F5] text-[#23201B] transition-all"
-                              title="Send Invoice Notice on WhatsApp"
-                            >
-                              <MessageSquare size={13} className="text-[#C4993C]" />
-                            </a>
+                            {(() => {
+                              // Send to the school's own number (it used to open the Skoolms number).
+                              const wa = whatsappLink(
+                                school.phone,
+                                `Dear ${school.principal_name || school.name}, the Skoolms invoice for ${school.name} (due: ${formatMoney(pending, school.currency)}) is ready.`,
+                                packFor(school.country_code)?.phone.code,
+                              );
+                              return wa ? (
+                                <a
+                                  href={wa}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="p-1.5 rounded-lg border border-[#D9D4CC] bg-white hover:bg-[#FAF8F5] text-[#23201B] transition-all"
+                                  title="Send Invoice Notice on WhatsApp"
+                                >
+                                  <MessageSquare size={13} className="text-[#C4993C]" />
+                                </a>
+                              ) : (
+                                <span
+                                  className="p-1.5 rounded-lg border border-[#EBE5D9] bg-white opacity-40 cursor-not-allowed"
+                                  title="No phone number on file for this school"
+                                >
+                                  <MessageSquare size={13} className="text-[#8C847B]" />
+                                </span>
+                              );
+                            })()}
                           </div>
                         </td>
 
@@ -552,7 +577,7 @@ export default function PaymentsPage() {
             <div className="flex items-center justify-between pb-4 border-b border-[#EBE5D9] mb-6">
               <div>
                 <h3 className="font-serif font-bold text-xl text-[#23201B]">Record School Payment</h3>
-                <p className="text-xs text-[#706B62]">Log incoming fee settlements, bank transfers, or cash deposits directly to MySQL.</p>
+                <p className="text-xs text-[#706B62]">Log incoming fee settlements, bank transfers, or cash deposits.</p>
               </div>
               <button 
                 onClick={() => setIsRecordModalOpen(false)}
@@ -585,14 +610,14 @@ export default function PaymentsPage() {
                   <option value="">-- Choose School --</option>
                   {schools.map((sch) => (
                     <option key={sch.id} value={sch.id}>
-                      {sch.name} ({sch.code}) — Due: PKR {Number(sch.pending_amount || 0).toLocaleString()}
+                      {sch.name} ({sch.code}) — Due: {formatMoney(sch.pending_amount, sch.currency)}
                     </option>
                   ))}
                 </select>
                 {selectedSchoolObj && (
                   <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#706B62] bg-[#FFFDF9] p-2 rounded-lg border border-[#F1EAD9]">
-                    <span>Contract Deal: <strong className="text-[#23201B]">PKR {Number(selectedSchoolObj.contract_amount || 0).toLocaleString()}</strong></span>
-                    <span>Pending Due: <strong className="text-red-700 font-mono">PKR {Number(selectedSchoolObj.pending_amount || 0).toLocaleString()}</strong></span>
+                    <span>Contract Deal: <strong className="text-[#23201B]">{formatMoney(selectedSchoolObj.contract_amount, selectedSchoolObj.currency)}</strong></span>
+                    <span>Pending Due: <strong className="text-red-700 font-mono">{formatMoney(selectedSchoolObj.pending_amount, selectedSchoolObj.currency)}</strong></span>
                   </div>
                 )}
               </div>
@@ -600,7 +625,9 @@ export default function PaymentsPage() {
               {/* Amount & Date */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#4A453E] mb-1">Payment Amount (PKR) *</label>
+                  <label className="block text-xs font-bold text-[#4A453E] mb-1">
+                    Payment Amount ({selectedSchoolObj?.currency || viewCurrency || "select a school"}) *
+                  </label>
                   <input 
                     type="number"
                     min="1"

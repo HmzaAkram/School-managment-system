@@ -21,6 +21,7 @@ import {
   BarChart3,
   Settings,
   Sparkles,
+  MessageCircle,
 } from "lucide-react";
 
 const navItems = [
@@ -32,6 +33,7 @@ const navItems = [
   { label: 'Timetable',      href: '/admin-dashboard/timetable',  icon: <Calendar size={18} /> },
   { label: 'Examinations',   href: '/admin-dashboard/examinations', icon: <ClipboardList size={18} /> },
   { label: 'Fees',           href: '/admin-dashboard/fees',       icon: <CreditCard size={18} /> },
+  { label: 'Parent Alerts',  href: '/admin-dashboard/parent-alerts', icon: <MessageCircle size={18} /> },
   { label: 'Notices',        href: '/admin-dashboard/notices',    icon: <BellRing size={18} /> },
   { label: 'Reports',        href: '/admin-dashboard/reports',    icon: <BarChart3 size={18} /> },
   { label: 'AI Assistant',   href: '/admin-dashboard/ai-assistant', icon: <Sparkles size={18} /> },

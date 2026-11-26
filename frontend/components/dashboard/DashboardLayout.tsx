@@ -23,24 +23,27 @@ export interface SchoolInfo {
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
-  role: "admin" | "teacher" | "student";
+  role: "admin" | "teacher" | "student" | "parent";
   userName: string;
   userInitials: string;
   navItems: NavItem[];
   onLogout: () => void;
   school?: SchoolInfo | null;
+  /** Extra controls shown in the top bar, before the notification bell. */
+  headerActions?: React.ReactNode;
 }
 
 const roleColors = {
   admin:   { gradient: "from-[#C4993C] to-[#D4A843]", badge: "bg-amber-100/10 text-amber-500" },
   teacher: { gradient: "from-[#A37C27] to-[#C4993C]", badge: "bg-amber-100/10 text-amber-500" },
   student: { gradient: "from-[#D4A843] to-[#E3C273]", badge: "bg-amber-100/10 text-amber-500" },
+  parent:  { gradient: "from-[#D4A843] to-[#E3C273]", badge: "bg-amber-100/10 text-amber-500" },
 };
 
-const roleLabels = { admin: "Administrator", teacher: "Teacher", student: "Student" };
+const roleLabels = { admin: "Administrator", teacher: "Teacher", student: "Student", parent: "Parent" };
 
 export default function DashboardLayout({
-  children, role, userName, userInitials, navItems, onLogout, school,
+  children, role, userName, userInitials, navItems, onLogout, school, headerActions,
 }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
@@ -178,6 +181,7 @@ export default function DashboardLayout({
           </div>
 
           <div className="flex items-center gap-3 ml-auto">
+            {headerActions}
             <button className="relative p-2 rounded-xl text-[#706B62] hover:bg-[#FAF8F5] transition-colors">
               <Bell size={18} />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#C4993C]" />

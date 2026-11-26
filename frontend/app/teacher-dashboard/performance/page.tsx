@@ -113,7 +113,7 @@ export default function TeacherPerformance() {
           </div>
           <h1 className="text-3xl font-extrabold text-[#23201B] font-sora">Class Academic Performance</h1>
           <p className="text-sm text-[#706B62] mt-1">
-            Analyze grade trajectories, identify at-risk students, and track subject mastery from MySQL records.
+            Analyze grade trajectories, identify at-risk students, and track subject mastery.
           </p>
         </div>
 

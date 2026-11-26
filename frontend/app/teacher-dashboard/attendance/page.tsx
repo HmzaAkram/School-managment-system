@@ -122,7 +122,7 @@ export default function TeacherAttendance() {
           </div>
           <h1 className="text-3xl font-extrabold text-[#23201B] font-sora">Classroom Attendance Register</h1>
           <p className="text-sm text-[#706B62] mt-1">
-            Mark daily presence, track chronic absentees, and log excuse notes directly to MySQL.
+            Mark daily presence, track chronic absentees, and log excuse notes.
           </p>
         </div>
 

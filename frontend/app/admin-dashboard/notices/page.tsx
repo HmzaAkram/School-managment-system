@@ -233,7 +233,7 @@ export default function AdminNotices() {
           { label: "Total Broadcasts", value: notices.length, sub: "Active announcements", icon: Megaphone, color: "text-[#C4993C]", bg: "bg-[#FDFBF7] border-[#F1EAD9]" },
           { label: "Pinned Announcements", value: pinnedCount, sub: "Priority alerts", icon: Pin, color: "text-amber-600", bg: "bg-[#FFFBF2] border-amber-200/60" },
           { label: "Active Channels", value: "3", sub: "Portal, Email & Web", icon: Users, color: "text-emerald-700", bg: "bg-emerald-50/50 border-emerald-200/60" },
-          { label: "Database Sync", value: "100%", sub: "Live MySQL connection", icon: CheckCircle2, color: "text-blue-700", bg: "bg-blue-50/50 border-blue-200/60" },
+          { label: "Sync Status", value: "100%", sub: "All changes saved", icon: CheckCircle2, color: "text-blue-700", bg: "bg-blue-50/50 border-blue-200/60" },
         ].map((stat, i) => (
           <div key={i} className={`p-5 rounded-2xl border ${stat.bg} shadow-sm transition-all hover:-translate-y-0.5`}>
             <div className="flex items-center justify-between mb-3">
@@ -254,7 +254,7 @@ export default function AdminNotices() {
           <div className="flex items-center gap-3">
             <CheckCircle2 className="text-emerald-600" size={20} />
             <p className="text-sm font-semibold text-emerald-900">
-              Notice successfully published and saved to MySQL!
+              Notice published.
             </p>
           </div>
           <span className="text-xs text-emerald-700 font-medium">Just now</span>

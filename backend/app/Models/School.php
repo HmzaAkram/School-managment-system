@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\Countries;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -11,7 +13,7 @@ class School extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'name', 'code', 'domain', 'logo', 'address', 'city', 'state', 'country',
+        'name', 'code', 'domain', 'logo', 'address', 'city', 'state', 'country', 'country_code',
         'phone', 'email', 'principal_name', 'status', 'subscription_status', 'plan',
         'contract_amount', 'contract_start', 'contract_end', 'contract_type', 'paid_amount', 'pending_amount',
         'website', 'tagline', 'subdomain', 'custom_domain', 'ssl_active',
@@ -25,6 +27,55 @@ class School extends Model
         'contract_end' => 'date',
         'ssl_active' => 'boolean',
     ];
+
+    /** Every serialized school says which currency its amounts are in. */
+    protected $appends = ['currency'];
+
+    protected static function booted(): void
+    {
+        // country_code is the source of truth; the legacy `country` name follows it.
+        // Old clients that only send `country` still work when the name is recognised.
+        static::saving(function (School $school) {
+            if (! $school->exists && ! $school->isDirty('country_code') && $school->country) {
+                $school->country_code = Countries::codeFromName($school->country) ?? Countries::defaultCode();
+            } elseif ($school->exists && ! $school->isDirty('country_code') && $school->isDirty('country')) {
+                $school->country_code = Countries::codeFromName($school->country) ?? $school->getOriginal('country_code');
+            }
+
+            $school->country_code = strtoupper((string) ($school->country_code ?: Countries::defaultCode()));
+            $school->country = Countries::get($school->country_code)['name'];
+        });
+    }
+
+    public function getCurrencyAttribute(): string
+    {
+        return Countries::currency($this->country_code);
+    }
+
+    /** @return array<string, mixed> */
+    public function countryPack(): array
+    {
+        return Countries::get($this->country_code);
+    }
+
+    /** Limit to one country; a null code means "all countries". */
+    public function scopeInCountry(Builder $query, ?string $code): Builder
+    {
+        return $code ? $query->where('country_code', strtoupper($code)) : $query;
+    }
+
+    /**
+     * Stored amounts carry no currency of their own; the school's country decides
+     * it. Once money has been recorded, changing the country would silently turn
+     * e.g. PKR 50,000 into AED 50,000.
+     */
+    public function hasFinancialRecords(): bool
+    {
+        return $this->feeInvoices()->exists()
+            || $this->feePayments()->exists()
+            || $this->payments()->exists()
+            || $this->expenses()->exists();
+    }
 
     public function users()
     {

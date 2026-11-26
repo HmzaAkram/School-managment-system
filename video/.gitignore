@@ -1,0 +1,5 @@
+node_modules/
+out/
+# Voice-over and music you generate are large; keep them out of git.
+public/audio/*
+!public/audio/README.md

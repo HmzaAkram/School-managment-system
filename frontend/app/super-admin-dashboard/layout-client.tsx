@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import CountrySwitcher from "@/components/dashboard/CountrySwitcher";
+import { SuperAdminCountryProvider } from "@/lib/super-admin-country";
 import { LayoutDashboard, Building2, CreditCard, Receipt, BookOpen, BarChart3, HelpCircle, Settings, Sparkles } from "lucide-react";
 
 const navItems = [
@@ -54,8 +56,17 @@ export default function DashboardLayoutClient({ children }: { children: React.Re
   }
 
   return (
-    <DashboardLayout role="admin" userName={userName} userInitials={userName.slice(0, 2).toUpperCase()} navItems={navItems} onLogout={handleLogout}>
-      {children}
-    </DashboardLayout>
+    <SuperAdminCountryProvider>
+      <DashboardLayout
+        role="admin"
+        userName={userName}
+        userInitials={userName.slice(0, 2).toUpperCase()}
+        navItems={navItems}
+        onLogout={handleLogout}
+        headerActions={<CountrySwitcher />}
+      >
+        {children}
+      </DashboardLayout>
+    </SuperAdminCountryProvider>
   );
 }

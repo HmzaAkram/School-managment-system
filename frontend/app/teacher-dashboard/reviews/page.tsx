@@ -166,7 +166,7 @@ export default function TeacherReviews() {
           <div className="flex items-center gap-3">
             <CheckCircle2 className="text-emerald-600" size={20} />
             <p className="text-sm font-semibold text-emerald-900">
-              Evaluation for {selectedStudent.name} successfully updated and committed to MySQL!
+              Evaluation for {selectedStudent.name} saved.
             </p>
           </div>
           <span className="text-xs text-emerald-700 font-medium">Just now</span>

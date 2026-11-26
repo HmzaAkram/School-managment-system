@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { 
   Calendar, Filter, Users, UserCheck, Search, CheckCircle2, 
-  XCircle, Clock, Loader2, AlertCircle, Save, Check 
+  XCircle, Clock, Loader2, AlertCircle, Save, Check, MessageCircle 
 } from "lucide-react";
 
 export default function AdminAttendance() {
@@ -206,6 +207,21 @@ export default function AdminAttendance() {
           </div>
         </div>
       </div>
+
+      {/* Saved absences: offer to tell the parents straight away */}
+      {view === 'students' && !loading && absentCount > 0 && records.some(r => r.id && r.status === 'Absent') && (
+        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="text-sm text-emerald-900">
+            <span className="font-bold">{absentCount} student{absentCount === 1 ? '' : 's'} absent</span> in this class. Let their parents know on WhatsApp in one tap each.
+          </div>
+          <Link
+            href={`/admin-dashboard/parent-alerts?tab=absent&date=${date}`}
+            className="bg-[#25D366] hover:bg-[#1EBE5A] text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-sm"
+          >
+            <MessageCircle size={16} /> Tell parents
+          </Link>
+        </div>
+      )}
 
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col">
         {/* Controls */}

@@ -2,6 +2,10 @@ import dynamic from "next/dynamic";
 import { Suspense } from "react";
 import Navbar from "@/components/landing/Navbar";
 import Hero from "@/components/landing/Hero";
+// Client component that only touches the browser inside useEffect. It can't be
+// loaded with `dynamic(..., { ssr: false })` here: that is not allowed in a
+// Server Component and made `next build` fail.
+import LenisProvider from "@/components/providers/LenisProvider";
 
 // Above the fold: Navbar + Hero load immediately
 // Below the fold: lazy load everything else
@@ -10,10 +14,8 @@ const ProblemSolution = dynamic(() => import("@/components/landing/ProblemSoluti
 const Features = dynamic(() => import("@/components/landing/Features"));
 const DashboardPreview = dynamic(() => import("@/components/landing/DashboardPreview"));
 const HowItWorks = dynamic(() => import("@/components/landing/HowItWorks"));
-const Testimonials = dynamic(() => import("@/components/landing/Testimonials"));
 const FinalCTA = dynamic(() => import("@/components/landing/FinalCTA"));
 const Footer = dynamic(() => import("@/components/landing/Footer"));
-const LenisProvider = dynamic(() => import("@/components/providers/LenisProvider"), { ssr: false });
 
 function SectionFallback() {
   return <div className="py-20" />;
@@ -40,9 +42,6 @@ export default function Home() {
           </Suspense>
           <Suspense fallback={<SectionFallback />}>
             <HowItWorks />
-          </Suspense>
-          <Suspense fallback={<SectionFallback />}>
-            <Testimonials />
           </Suspense>
           <Suspense fallback={<SectionFallback />}>
             <FinalCTA />

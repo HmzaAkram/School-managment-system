@@ -6,10 +6,14 @@ import {
   Server, MessageSquare, Code, Loader2, X
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { formatMoney } from "@/lib/market";
+import { useSuperAdminCountry } from "@/lib/super-admin-country";
 import { useBodyScrollLock } from "@/lib/use-body-scroll-lock";
 import { ModalPortal } from "@/components/ui/modal-portal";
 
 export default function ExpensesPage() {
+  // Company books (ledger, platform expenses) are kept in the company currency.
+  const { companyCurrency } = useSuperAdminCountry();
   const [expenses, setExpenses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -138,7 +142,7 @@ export default function ExpensesPage() {
           </div>
           <p className="text-[11px] font-bold text-[#8C847B] uppercase tracking-wider">Total Platform Expenses</p>
           <div className="font-serif font-bold text-2xl text-red-700 mt-1">
-            PKR {totalExpenseAmount.toLocaleString()}
+            {formatMoney(totalExpenseAmount, companyCurrency)}
           </div>
           <p className="text-[11px] text-[#706B62] mt-2">Deducted from monthly SaaS gross</p>
         </div>
@@ -152,7 +156,7 @@ export default function ExpensesPage() {
           </div>
           <p className="text-[11px] font-bold text-[#8C847B] uppercase tracking-wider">Cloud Infrastructure</p>
           <div className="font-serif font-bold text-2xl text-[#23201B] mt-1">
-            PKR {hostingTotal.toLocaleString()}
+            {formatMoney(hostingTotal, companyCurrency)}
           </div>
           <p className="text-[11px] text-[#706B62] mt-2">High-availability databases & compute</p>
         </div>
@@ -166,7 +170,7 @@ export default function ExpensesPage() {
           </div>
           <p className="text-[11px] font-bold text-[#8C847B] uppercase tracking-wider">SMS & WhatsApp Gateway</p>
           <div className="font-serif font-bold text-2xl text-[#23201B] mt-1">
-            PKR {smsTotal.toLocaleString()}
+            {formatMoney(smsTotal, companyCurrency)}
           </div>
           <p className="text-[11px] text-[#706B62] mt-2">Attendance & fee voucher dispatches</p>
         </div>
@@ -180,7 +184,7 @@ export default function ExpensesPage() {
           </div>
           <p className="text-[11px] font-bold text-[#8C847B] uppercase tracking-wider">Dev & Team Stipends</p>
           <div className="font-serif font-bold text-2xl text-[#23201B] mt-1">
-            PKR {(devTotal + opsTotal).toLocaleString()}
+            {formatMoney(devTotal + opsTotal, companyCurrency)}
           </div>
           <p className="text-[11px] text-[#706B62] mt-2">Maintenance, support & sales bonuses</p>
         </div>
@@ -242,7 +246,7 @@ export default function ExpensesPage() {
                   <th className="text-left py-3.5 px-4 font-bold uppercase tracking-wider">Category</th>
                   <th className="text-center py-3.5 px-3 font-bold uppercase tracking-wider">Date</th>
                   <th className="text-center py-3.5 px-3 font-bold uppercase tracking-wider">Payment Mode</th>
-                  <th className="text-right py-3.5 px-4 font-bold uppercase tracking-wider">Amount (PKR)</th>
+                  <th className="text-right py-3.5 px-4 font-bold uppercase tracking-wider">Amount ({companyCurrency})</th>
                   <th className="text-center py-3.5 px-3 font-bold uppercase tracking-wider">Status</th>
                   <th className="text-right py-3.5 px-5 font-bold uppercase tracking-wider">Actions</th>
                 </tr>
@@ -278,7 +282,7 @@ export default function ExpensesPage() {
 
                     <td className="py-4 px-4 text-right">
                       <span className="font-mono font-bold text-sm text-red-600">
-                        - PKR {Number(exp.amount || 0).toLocaleString()}
+                        - {formatMoney(exp.amount || 0, companyCurrency)}
                       </span>
                     </td>
 
@@ -316,7 +320,7 @@ export default function ExpensesPage() {
             <div className="flex items-center justify-between pb-4 border-b border-[#EBE5D9] mb-6">
               <div>
                 <h3 className="font-serif font-bold text-xl text-[#23201B]">Record Operational Expense</h3>
-                <p className="text-xs text-[#706B62]">Saves directly into MySQL expenses table.</p>
+                <p className="text-xs text-[#706B62]">Saved to your company expenses.</p>
               </div>
               <button 
                 onClick={() => setIsModalOpen(false)}
@@ -358,7 +362,7 @@ export default function ExpensesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#23201B] mb-1">Amount (PKR) *</label>
+                  <label className="block text-xs font-bold text-[#23201B] mb-1">Amount ({companyCurrency}) *</label>
                   <input
                     type="number"
                     required
@@ -401,7 +405,7 @@ export default function ExpensesPage() {
                 <label className="block text-xs font-bold text-[#23201B] mb-1">Notes / Description</label>
                 <textarea
                   rows={2}
-                  placeholder="e.g. Monthly cloud server nodes renewal for Pakistan region"
+                  placeholder="e.g. Monthly cloud server renewal"
                   value={formData.notes}
                   onChange={e => setFormData({ ...formData, notes: e.target.value })}
                   className="w-full px-3.5 py-2 bg-[#FAF8F5] border border-[#D9D4CC] rounded-xl text-xs text-[#23201B] focus:outline-none focus:border-[#C4993C]"

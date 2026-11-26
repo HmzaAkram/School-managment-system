@@ -50,7 +50,7 @@ export default function About() {
                 <span className="text-gradient">for Educators</span>
               </h1>
               <p className="text-lg md:text-xl text-slate-500 leading-relaxed max-w-2xl mx-auto">
-                Skoolms was founded by a team of educators and engineers who believed schools deserved better than spreadsheets and paper forms.
+                Skoolms is built for schools that deserve better than spreadsheets and paper forms.
               </p>
             </motion.div>
           </div>
@@ -83,7 +83,7 @@ export default function About() {
               <motion.div initial={{ opacity: 0, x: 60 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.9 }}>
                 <div className="relative">
                   <div className="grid grid-cols-2 gap-4">
-                    {[["🏫","500+ Schools","Across 20+ countries"],["👨‍🎓","50,000+","Students served"],["⭐","98%","Satisfaction rate"],["🚀","7 Days","Average setup time"]].map(([icon, val, lbl], i) => (
+                    {[["💬","WhatsApp","Reminders parents actually read"],["📱","No app","Needed for parents"],["🏫","One place","Fees, attendance & results"],["🔒","Private","Each school's data kept separate"]].map(([icon, val, lbl], i) => (
                       <div key={i} className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm text-center hover:-translate-y-1 transition-transform">
                         <div className="text-3xl mb-3">{icon as string}</div>
                         <div className="font-sora font-extrabold text-2xl text-slate-900">{val as string}</div>

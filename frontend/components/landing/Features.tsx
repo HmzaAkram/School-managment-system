@@ -17,37 +17,37 @@ const features = [
   {
     icon: <Users className="text-white" size={22} />,
     title: "Student Management",
-    desc: "Complete student profiles, enrollment, academic history, and document storage in one place.",
+    desc: "Complete student profiles with class, parents' contacts, attendance and fee status.",
     gradient: "from-[#C4993C] to-[#A37C27]",
   },
   {
     icon: <CheckSquare className="text-white" size={22} />,
     title: "Attendance Tracking",
-    desc: "One-click digital attendance with instant SMS/email alerts to parents for absences.",
+    desc: "Mark attendance by class, then tell absent students' parents on WhatsApp in one tap.",
     gradient: "from-[#D4A843] to-[#C4993C]",
   },
   {
     icon: <CreditCard className="text-white" size={22} />,
     title: "Fee Management",
-    desc: "Online payment portal, auto-invoicing, overdue reminders, and full financial reports.",
+    desc: "Monthly invoices for every class, payment records, and polite WhatsApp reminders for overdue fees.",
     gradient: "from-[#8B6914] to-[#C4993C]",
   },
   {
     icon: <BarChart2 className="text-white" size={22} />,
     title: "Reports & Analytics",
-    desc: "Real-time dashboards, performance trends, attendance reports, and at-risk student alerts.",
+    desc: "Live dashboards for attendance, fee collection and exam results.",
     gradient: "from-[#C4993C] to-[#D4A843]",
   },
   {
     icon: <MessageSquare className="text-white" size={22} />,
     title: "Communication Portal",
-    desc: "In-app messaging, school announcements, and parent portal — all in one secure place.",
+    desc: "Notices, homework diaries and a parent portal, plus WhatsApp messages parents read on any phone.",
     gradient: "from-[#A37C27] to-[#8B6914]",
   },
   {
     icon: <Briefcase className="text-white" size={22} />,
     title: "Staff Management",
-    desc: "HR profiles, payroll, leave management, and performance evaluation for all staff.",
+    desc: "Teacher profiles, subjects, timetables and daily staff attendance.",
     gradient: "from-[#D4A843] to-[#A37C27]",
   },
 ];

@@ -146,7 +146,7 @@ export default function SettingsPage() {
             {loading ? (
               <div className="py-16 text-center text-slate-500">
                 <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2 text-[#D4A843]" />
-                <p className="text-xs">Loading user profile from MySQL...</p>
+                <p className="text-xs">Loading your profile...</p>
               </div>
             ) : activeTab === "profile" ? (
               <form onSubmit={handleSaveProfile} className="space-y-5">
@@ -189,7 +189,7 @@ export default function SettingsPage() {
                       type="text"
                       value={phone}
                       onChange={e => setPhone(e.target.value)}
-                      placeholder="+92 300 0000000"
+                      placeholder="Phone with country code, e.g. +971 50 123 4567"
                       className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900"
                     />
                   </div>

@@ -4,10 +4,14 @@ import { useEffect, useState } from "react";
 import { Search, Filter, Plus, Download, Upload, Eye, Edit, Trash2, Loader2, X, GraduationCap } from "lucide-react";
 import Link from "next/link";
 import { api } from "@/lib/api";
+import { generatePassword } from "@/lib/password";
+import { formatMoney, useMarket, useSchoolCurrency } from "@/lib/market";
 import { useBodyScrollLock } from "@/lib/use-body-scroll-lock";
 import { ModalPortal } from "@/components/ui/modal-portal";
 
 export default function AdminStudents() {
+  const currency = useSchoolCurrency();
+  const market = useMarket();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedClassId, setSelectedClassId] = useState("");
   const [students, setStudents] = useState<any[]>([]);
@@ -35,7 +39,7 @@ export default function AdminStudents() {
     first_name: "",
     last_name: "",
     email: "",
-    password: "password123",
+    password: generatePassword(),
     admission_number: "",
     roll_number: "",
     class_id: "",
@@ -84,13 +88,14 @@ export default function AdminStudents() {
         opening_balance: parseFloat(formData.opening_balance) || 0,
       };
 
-      await api.post("/admin/students", payload);
+      const res: any = await api.post("/admin/students", payload);
+      alert(`Student added.\n\nStudent login: ${payload.email}\nPassword: ${formData.password}` + (res?.parent_login ? `\n\nParent login: ${res.parent_login.email}\nPassword: ${res.parent_login.password}` : "") + "\n\nPlease note these down and give them to the family.");
       setIsModalOpen(false);
       setFormData({
         first_name: "",
         last_name: "",
         email: "",
-        password: "password123",
+        password: generatePassword(),
         admission_number: "",
         roll_number: "",
         class_id: classes[0]?.id ? String(classes[0].id) : "",
@@ -129,7 +134,7 @@ export default function AdminStudents() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold font-sora text-slate-900 mb-1">Students Directory</h1>
-          <p className="text-slate-500 text-sm">Manage {totalStudents} enrolled students fetched from MySQL database.</p>
+          <p className="text-slate-500 text-sm">Manage {totalStudents} enrolled students.</p>
         </div>
         <div className="flex items-center gap-2">
           <Link 
@@ -185,7 +190,7 @@ export default function AdminStudents() {
           {loading ? (
             <div className="py-20 text-center text-slate-500">
               <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2 text-primary" />
-              <p className="text-xs">Loading students from MySQL database...</p>
+              <p className="text-xs">Loading students...</p>
             </div>
           ) : (
             <table className="w-full text-sm">
@@ -259,7 +264,7 @@ export default function AdminStudents() {
                           </span>
                           {student.fees && Number(student.fees.due) > 0 && (
                             <Link href="/admin-dashboard/fees" className="text-[11px] font-bold text-red-600 hover:underline">
-                              Due: PKR {Number(student.fees.due).toLocaleString()}
+                              Due: {formatMoney(student.fees.due, currency)}
                             </Link>
                           )}
                         </div>
@@ -293,7 +298,7 @@ export default function AdminStudents() {
         
         {/* Pagination summary */}
         <div className="p-4 border-t border-slate-100 flex items-center justify-between text-sm text-slate-500">
-          <div>Showing {filteredStudents.length} of {totalStudents} students from MySQL</div>
+          <div>Showing {filteredStudents.length} of {totalStudents} students</div>
         </div>
       </div>
 
@@ -304,7 +309,7 @@ export default function AdminStudents() {
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
               <div>
                 <h3 className="font-sora font-bold text-xl text-slate-900">Add New Student</h3>
-                <p className="text-xs text-slate-500">Creates student record and user credentials in MySQL.</p>
+                <p className="text-xs text-slate-500">Creates the student's record and login.</p>
               </div>
               <button onClick={() => setIsModalOpen(false)} className="p-2 text-slate-400 hover:text-slate-700 rounded-xl">
                 <X size={18} />
@@ -340,16 +345,16 @@ export default function AdminStudents() {
                   <input
                     type="tel"
                     required
-                    placeholder="+92 300 1234567"
+                    placeholder={market?.phone.placeholder || "Phone number"}
                     value={formData.phone}
                     onChange={e => setFormData({ ...formData, phone: e.target.value })}
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Password *</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">First password * <span className="font-normal text-slate-400">(give it to the student)</span></label>
                   <input
-                    type="password"
+                    type="text"
                     required
                     minLength={8}
                     value={formData.password}
@@ -421,7 +426,7 @@ export default function AdminStudents() {
               {/* Opening Balance / Arrears */}
               <div className="bg-amber-50/70 p-3.5 rounded-2xl border border-amber-200">
                 <label className="block text-xs font-bold text-amber-900 mb-1">
-                  Opening Balance / Previous Arrears (PKR)
+                  Opening Balance / Previous Arrears ({currency})
                 </label>
                 <input
                   type="number"

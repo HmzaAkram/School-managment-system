@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\Admin\FeeController;
 use App\Http\Controllers\Api\Admin\FeeReportController;
 use App\Http\Controllers\Api\Admin\LeaveController;
 use App\Http\Controllers\Api\Admin\NoticeController;
+use App\Http\Controllers\Api\Admin\ParentAlertController;
 use App\Http\Controllers\Api\Admin\ReportController;
 use App\Http\Controllers\Api\Admin\SchoolProfileController;
 use App\Http\Controllers\Api\Admin\SchoolSettingController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\Api\Admin\TeacherController;
 use App\Http\Controllers\Api\Admin\TimetableController;
 use App\Http\Controllers\Api\AiAssistantController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CountryController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\Student\StudentDashboardController;
 use App\Http\Controllers\Api\SuperAdmin\ContractController;
@@ -48,6 +50,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::put('/me', [AuthController::class, 'updateProfile']);
     Route::post('/me/password', [AuthController::class, 'changePassword']);
+
+    Route::get('/countries', [CountryController::class, 'index']);
 
     Route::post('/ai-assistant/chat', [AiAssistantController::class, 'chat'])->middleware('throttle:10,1');
 
@@ -165,6 +169,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/fees/payments', [FeeController::class, 'getPayments']);
         Route::post('/fees/payments', [FeeController::class, 'recordPayment']);
         Route::get('/reports/fees', [FeeReportController::class, 'index']);
+
+        // Parent alerts: fee reminders and absence alerts that staff send on WhatsApp
+        Route::get('/parent-alerts/defaulters', [ParentAlertController::class, 'defaulters']);
+        Route::get('/parent-alerts/absentees', [ParentAlertController::class, 'absentees']);
+        Route::post('/parent-alerts/log', [ParentAlertController::class, 'record']);
 
         // Exams
         Route::get('/exams', [ExamController::class, 'getExams']);

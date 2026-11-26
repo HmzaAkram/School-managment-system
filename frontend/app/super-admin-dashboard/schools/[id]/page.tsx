@@ -37,6 +37,7 @@ import {
   CartesianGrid
 } from "recharts";
 import { api } from "@/lib/api";
+import { formatMoney } from "@/lib/market";
 import { useBodyScrollLock } from "@/lib/use-body-scroll-lock";
 import { ModalPortal } from "@/components/ui/modal-portal";
 
@@ -189,6 +190,7 @@ export default function SchoolProfilePage() {
   }
 
   const school = schoolData;
+  const currency: string = school.currency;
   const adminUser = school.users?.find((u: any) => u.role === "school_admin") || school.users?.[0];
   const totalBilled = Number(school.contract_amount || 0);
   const totalPaid = Number(school.paid_amount || 0);
@@ -283,7 +285,7 @@ export default function SchoolProfilePage() {
                 <span className="text-[10px] font-bold text-[#8C847B] uppercase tracking-wider block">Company / Contact Phone</span>
                 <div className="font-medium text-[#23201B] mt-0.5 flex items-center gap-1.5">
                   <Phone size={12} className="text-[#8C847B]" />
-                  <span>{school.phone || "+92 300 0000000"}</span>
+                  <span>{school.phone || "Not provided"}</span>
                 </div>
               </div>
 
@@ -291,7 +293,7 @@ export default function SchoolProfilePage() {
                 <span className="text-[10px] font-bold text-[#8C847B] uppercase tracking-wider block">Campus Address</span>
                 <div className="font-medium text-[#23201B] mt-0.5 flex items-start gap-1.5">
                   <MapPin size={12} className="text-[#8C847B] mt-0.5 flex-shrink-0" />
-                  <span>{[school.address, school.city, school.state].filter(Boolean).join(", ") || "Pakistan"}</span>
+                  <span>{[school.address, school.city, school.state, school.country].filter(Boolean).join(", ")}</span>
                 </div>
               </div>
 
@@ -347,7 +349,7 @@ export default function SchoolProfilePage() {
             <div>
               <span className="text-[11px] text-slate-300 block">Outstanding Balance</span>
               <div className="text-3xl font-extrabold font-serif tracking-tight mt-1 text-white">
-                PKR {outstandingBalance.toLocaleString()}
+                {formatMoney(outstandingBalance, currency)}
               </div>
             </div>
 
@@ -355,13 +357,13 @@ export default function SchoolProfilePage() {
               <div className="p-3 rounded-xl bg-white/5 border border-white/10">
                 <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Total Billed</span>
                 <div className="text-base font-bold font-mono text-slate-100 mt-0.5">
-                  PKR {totalBilled.toLocaleString()}
+                  {formatMoney(totalBilled, currency)}
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-white/5 border border-white/10">
                 <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Total Paid</span>
                 <div className="text-base font-bold font-mono text-emerald-400 mt-0.5">
-                  PKR {totalPaid.toLocaleString()}
+                  {formatMoney(totalPaid, currency)}
                 </div>
               </div>
             </div>
@@ -413,7 +415,7 @@ export default function SchoolProfilePage() {
                       fontSize: "11px",
                       boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
                     }}
-                    formatter={(val: any) => [`PKR ${Number(val).toLocaleString()}`, "Amount"]}
+                    formatter={(val: any) => [formatMoney(val, currency), "Amount"]}
                   />
                   <Area type="monotone" dataKey="balance" stroke="#1E3A8A" strokeWidth={2.5} fillOpacity={1} fill="url(#balanceGrad)" />
                   <Area type="monotone" dataKey="paid" stroke="#10B981" strokeWidth={2} fillOpacity={1} fill="url(#paidGrad)" />
@@ -606,7 +608,7 @@ export default function SchoolProfilePage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#4A453E] mb-1">Contract Total Deal (PKR)</label>
+                  <label className="block text-xs font-bold text-[#4A453E] mb-1">Contract Total Deal ({currency})</label>
                   <input 
                     type="number" 
                     min="0"
@@ -616,7 +618,7 @@ export default function SchoolProfilePage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#4A453E] mb-1">Total Paid (PKR)</label>
+                  <label className="block text-xs font-bold text-[#4A453E] mb-1">Total Paid ({currency})</label>
                   <input 
                     type="number" 
                     min="0"

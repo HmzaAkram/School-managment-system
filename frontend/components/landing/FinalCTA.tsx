@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { Lock, Cloud, Globe, Zap, Phone, ArrowUpRight } from "lucide-react";
 import { useMagneticButton } from "@/hooks/useMagneticButton";
+import { demoHref } from "@/lib/site";
 
 const trustItems = [
   { icon: <Lock size={20} />, label: "Secure & Encrypted" },
@@ -62,14 +63,14 @@ export default function FinalCTA() {
           id="cta-sub"
           className="text-lg md:text-xl text-white/80 font-sans max-w-2xl mb-12 leading-relaxed"
         >
-          Join 500+ schools already using Skoolms.
-          Setup takes less than a week. No IT team required.
+          See it working with your own classes, fees and parents.
+          No IT team required.
         </p>
 
         <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mb-16">
           <a
             ref={primaryBtnRef}
-            href="https://wa.me/923152123010?text=Hello%20Skoolms%20Team%2C%20I%20would%20like%20to%20book%20a%20demo%20for%20our%20school."
+            href={demoHref()}
             rel="noopener noreferrer"
             className="cta-btn w-full sm:w-auto px-8 py-4 rounded-full bg-white font-bold text-lg shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all inline-flex items-center justify-center gap-2"
             style={{ color: "var(--color-accent)" }}

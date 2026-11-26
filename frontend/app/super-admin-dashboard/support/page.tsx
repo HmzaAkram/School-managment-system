@@ -76,7 +76,7 @@ export default function SupportPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold font-sora text-slate-900 mb-1">Support Queries & Tickets</h1>
-          <p className="text-slate-500 text-sm">Manage and respond to live school admin support tickets recorded in MySQL.</p>
+          <p className="text-slate-500 text-sm">Manage and respond to live school admin support tickets.</p>
         </div>
       </div>
 

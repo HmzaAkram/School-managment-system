@@ -4,13 +4,14 @@ import { useState, useEffect, useRef } from "react";
 import { Menu, X, ArrowUpRight, Phone } from "lucide-react";
 import gsap from "gsap";
 import Link from "next/link";
+import { demoHref, publicMarket } from "@/lib/site";
 
 const navLinks = [
   { name: "Product",      href: "#hero" },
   { name: "Intelligence", href: "#features" },
   { name: "Portals",      href: "#dashboard-preview" },
   { name: "Analytics",    href: "#how-it-works" },
-  { name: "About",        href: "#testimonials" },
+  { name: "About",        href: "/about" },
 ];
 
 export default function Navbar() {
@@ -91,7 +92,7 @@ export default function Navbar() {
               </Link>
 
               <a
-                href="https://wa.me/923152123010?text=Hello%20Skoolms%20Team%2C%20I%20would%20like%20to%20book%20a%20demo%20for%20our%20school."
+                href={demoHref()}
                 rel="noopener noreferrer"
                 className="bg-[#23201B] hover:bg-[#3D382F] text-white px-5 py-2.5 rounded-full font-sans text-xs font-bold shadow-md hover:shadow-lg transition-all inline-flex items-center gap-1.5 hover:scale-[1.02] active:scale-[0.98]"
               >
@@ -139,12 +140,12 @@ export default function Navbar() {
                 </Link>
 
                 <a
-                  href="https://wa.me/923152123010?text=Hello%20Skoolms%20Team%2C%20I%20would%20like%20to%20book%20a%20demo%20for%20our%20school."
+                  href={demoHref()}
                   rel="noopener noreferrer"
                   className="text-center bg-[#23201B] text-white font-bold text-xs py-2.5 rounded-full shadow-md flex items-center justify-center gap-1.5"
                 >
                   <Phone size={13} className="text-[#C4993C]" />
-                  <span>Book a demo (+92 315 2123010)</span>
+                  <span>{`Book a demo${publicMarket().salesPhone ? ` (${publicMarket().salesPhone})` : ""}`}</span>
                 </a>
               </div>
             </div>

@@ -8,6 +8,7 @@ import {
   FileText, Shield, Edit3, Printer, MessageSquare, Plus, Check, Loader2
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { formatMoney, useMarket, useSchoolCurrency, whatsappLink } from "@/lib/market";
 import { useBodyScrollLock } from "@/lib/use-body-scroll-lock";
 import { ModalPortal } from "@/components/ui/modal-portal";
 
@@ -16,6 +17,8 @@ interface Props {
 }
 
 export default function StudentDetailPage({ params }: Props) {
+  const currency = useSchoolCurrency();
+  const market = useMarket();
   const resolvedParams = use(params);
   const studentId = resolvedParams.id;
 
@@ -67,7 +70,7 @@ export default function StudentDetailPage({ params }: Props) {
       });
 
       setIsFeeModalOpen(false);
-      setSuccessMsg("Fee payment recorded in MySQL successfully! Voucher marked as Paid.");
+      setSuccessMsg("Fee payment recorded. Voucher marked as Paid.");
       setTimeout(() => setSuccessMsg(""), 4000);
       await loadStudent();
     } catch (err: any) {
@@ -90,6 +93,12 @@ export default function StudentDetailPage({ params }: Props) {
   const guardianName = primaryGuardian.name || primaryGuardian.father_name || "Guardian";
   const guardianPhone = primaryGuardian.phone || primaryGuardian.father_phone || student.emergency_contact || student.phone || "—";
   const className = student.class ? `${student.class}${student.section ? `-${student.section}` : ''}` : "Class 10-A";
+  // Message the guardian's own number (it used to open the Skoolms company number).
+  const guardianWhatsApp = whatsappLink(
+    guardianPhone,
+    `Dear ${guardianName}, regarding ${studentName} (Class ${className}).`,
+    market?.phone.code,
+  );
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -125,15 +134,25 @@ export default function StudentDetailPage({ params }: Props) {
             <span>Print Profile</span>
           </button>
           
-          <a
-            href={`https://wa.me/923152123010?text=Dear%20${encodeURIComponent(guardianName)}%2C%20regarding%20${encodeURIComponent(studentName)}%20(Class%20${className}).`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-4 py-2 rounded-xl bg-[#23201B] hover:bg-[#3D382F] text-white text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
-          >
-            <MessageSquare size={14} className="text-[#D4A843]" />
-            <span>WhatsApp Guardian</span>
-          </a>
+          {guardianWhatsApp ? (
+            <a
+              href={guardianWhatsApp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2 rounded-xl bg-[#23201B] hover:bg-[#3D382F] text-white text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
+            >
+              <MessageSquare size={14} className="text-[#D4A843]" />
+              <span>WhatsApp Guardian</span>
+            </a>
+          ) : (
+            <span
+              className="px-4 py-2 rounded-xl bg-[#23201B]/40 text-white text-xs font-bold flex items-center gap-1.5 cursor-not-allowed"
+              title="No guardian phone number on file"
+            >
+              <MessageSquare size={14} className="text-[#D4A843]" />
+              <span>WhatsApp Guardian</span>
+            </span>
+          )}
         </div>
       </div>
 
@@ -175,7 +194,7 @@ export default function StudentDetailPage({ params }: Props) {
                 </div>
                 <div className="flex items-center gap-1.5">
                   <MapPin size={13} className="text-[#C4993C]" />
-                  <span>{student.city || student.address || "Pakistan"}</span>
+                  <span>{student.city || student.address || market?.short_name || "—"}</span>
                 </div>
               </div>
             </div>
@@ -362,7 +381,7 @@ export default function StudentDetailPage({ params }: Props) {
           <div className="flex items-center justify-between pb-2 border-b border-[#EBE5D9]">
             <div>
               <h3 className="font-serif font-bold text-lg text-[#23201B]">Fee Invoices & Challans</h3>
-              <p className="text-xs text-[#706B62]">Official invoices and receipts from MySQL database.</p>
+              <p className="text-xs text-[#706B62]">Official invoices and receipts.</p>
             </div>
             <button 
               onClick={() => setIsFeeModalOpen(true)}
@@ -382,7 +401,7 @@ export default function StudentDetailPage({ params }: Props) {
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <div className="font-mono font-bold text-xs text-[#23201B]">PKR {Number(fee.amount || 0).toLocaleString()}</div>
+                    <div className="font-mono font-bold text-xs text-[#23201B]">{formatMoney(fee.amount || 0, currency)}</div>
                     <span className={`text-[10px] font-bold ${fee.status === 'Paid' ? 'text-emerald-700' : 'text-amber-700'}`}>
                       {fee.status}
                     </span>
@@ -443,7 +462,7 @@ export default function StudentDetailPage({ params }: Props) {
 
             <form onSubmit={handlePayFee} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#23201B] mb-1">Payment Amount (PKR)</label>
+                <label className="block text-xs font-bold text-[#23201B] mb-1">Payment Amount ({currency})</label>
                 <input
                   type="number"
                   required

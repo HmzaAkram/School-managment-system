@@ -7,7 +7,7 @@ import {
   BookOpen, CalendarDays, Bell, Clock, Plus, FileText, Eye,
   UserPlus, UserCheck, ArrowUpRight, ChevronRight, Megaphone,
   GraduationCap, Activity, DollarSign, Percent, CheckCircle2,
-  XCircle, AlertCircle, Loader2
+  XCircle, AlertCircle, Loader2, MessageCircle
 } from "lucide-react";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -21,6 +21,7 @@ import {
   ResponsiveContainer, Cell, Tooltip,
 } from "recharts";
 import { api } from "@/lib/api";
+import { formatMoney, useSchoolCurrency } from "@/lib/market";
 
 const attendanceChartConfig = {
   present: { label: "Present", color: "#3B82F6" },
@@ -35,13 +36,6 @@ const feeChartConfig = {
 
 const subjectColors = ["#3B82F6", "#6366F1", "#10B981", "#8B5CF6", "#F59E0B", "#EC4899"];
 
-function formatPKR(val: number): string {
-  if (!val && val !== 0) return "PKR 0";
-  if (val >= 1_000_000) return `PKR ${(val / 1_000_000).toFixed(2)}M`;
-  if (val >= 1_000) return `PKR ${(val / 1_000).toFixed(1)}k`;
-  return `PKR ${val.toLocaleString()}`;
-}
-
 function formatNumber(val: number): string {
   return (val || 0).toLocaleString();
 }
@@ -54,6 +48,8 @@ function getAttendanceBadge(rate: number) {
 }
 
 export default function AdminOverview() {
+  const currency = useSchoolCurrency();
+  const formatFee = (val: number) => formatMoney(val, currency, { compact: true });
   const [data, setData] = useState<any>(null);
   const [events, setEvents] = useState<any[]>([]);
   const [notices, setNotices] = useState<any[]>([]);
@@ -171,7 +167,7 @@ export default function AdminOverview() {
   // Activity
   const activityList = useMemo(() => {
     return data?.activity || [
-      { text: "System sync complete", detail: "Connected to MySQL", time: "Just now", type: "success" },
+      { text: "System sync complete", detail: "All data up to date", time: "Just now", type: "success" },
     ];
   }, [data]);
 
@@ -182,7 +178,7 @@ export default function AdminOverview() {
       icon: <GraduationCap size={20} />,
       iconBg: "bg-primary/10 text-primary",
       accent: "border-l-primary",
-      subtext: "Enrolled in MySQL",
+      subtext: "Currently enrolled",
     },
     {
       label: "Total Staff",
@@ -202,7 +198,7 @@ export default function AdminOverview() {
     },
     {
       label: "Fee Collection",
-      value: formatPKR(feeCollected),
+      value: formatFee(feeCollected),
       icon: <CreditCard size={20} />,
       iconBg: "bg-violet-50 text-violet-600",
       accent: "border-l-violet-500",
@@ -210,7 +206,7 @@ export default function AdminOverview() {
     },
     {
       label: "Pending Fees",
-      value: formatPKR(feePending),
+      value: formatFee(feePending),
       icon: <AlertTriangle size={20} />,
       iconBg: "bg-amber-50 text-amber-600",
       accent: "border-l-amber-500",
@@ -252,7 +248,7 @@ export default function AdminOverview() {
             {school.name || "School"} Administration Dashboard
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Real-time institutional management & live analytics from MySQL database.
+            Today's attendance, fees and results for your whole school, at a glance.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -421,11 +417,11 @@ export default function AdminOverview() {
           <div className="grid grid-cols-3 gap-3 mb-4">
             <div className="bg-blue-50/60 rounded-lg p-3">
               <p className="text-[11px] text-blue-500 font-medium mb-0.5">Collected</p>
-              <p className="text-sm font-bold text-blue-700">{formatPKR(feeCollected)}</p>
+              <p className="text-sm font-bold text-blue-700">{formatFee(feeCollected)}</p>
             </div>
             <div className="bg-amber-50/60 rounded-lg p-3">
               <p className="text-[11px] text-amber-500 font-medium mb-0.5">Outstanding</p>
-              <p className="text-sm font-bold text-amber-700">{formatPKR(feePending)}</p>
+              <p className="text-sm font-bold text-amber-700">{formatFee(feePending)}</p>
             </div>
             <div className="bg-emerald-50/60 rounded-lg p-3">
               <p className="text-[11px] text-emerald-500 font-medium mb-0.5">Collection Rate</p>
@@ -591,6 +587,7 @@ export default function AdminOverview() {
             { label: "Add Teacher", href: "/admin-dashboard/teachers", icon: <UserCheck size={15} />, color: "hover:bg-teal-50 hover:text-teal-700 hover:border-teal-200" },
             { label: "Create Notice", href: "/admin-dashboard/notices", icon: <Megaphone size={15} />, color: "hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200" },
             { label: "View Fees", href: "/admin-dashboard/fees", icon: <CreditCard size={15} />, color: "hover:bg-violet-50 hover:text-violet-700 hover:border-violet-200" },
+            { label: "Parent Alerts", href: "/admin-dashboard/parent-alerts", icon: <MessageCircle size={15} />, color: "hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200" },
             { label: "View Reports", href: "/admin-dashboard/reports", icon: <FileText size={15} />, color: "hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200" },
           ].map((action) => (
             <Link

@@ -186,6 +186,7 @@ class FeeController extends ApiController
         ]);
 
         $created = 0;
+        $skipped = [];
 
         if (! empty($data['fee_structure_id']) && is_numeric($data['fee_structure_id'])) {
             $structure = FeeStructure::where('school_id', $schoolId)->findOrFail($data['fee_structure_id']);
@@ -238,13 +239,21 @@ class FeeController extends ApiController
             }
             $classes = $classesQuery->with(['fees' => fn ($q) => $q->where('frequency', 'Monthly')->where('is_active', true)])->get();
 
-            $created = DB::transaction(function () use ($classes, $schoolId, $data) {
+            $created = DB::transaction(function () use ($classes, $schoolId, $data, &$skipped) {
                 $count = 0;
 
                 foreach ($classes as $cls) {
                     $structure = $cls->fees->first();
-                    $feeAmount = $structure ? (float) $structure->amount : 5000.00;
-                    $structureId = $structure?->id;
+
+                    // Never guess a fee: a class without a monthly fee set up is skipped and reported.
+                    if (! $structure) {
+                        $skipped[] = trim($cls->name.($cls->section ? ' '.$cls->section : ''));
+
+                        continue;
+                    }
+
+                    $feeAmount = (float) $structure->amount;
+                    $structureId = $structure->id;
 
                     $studentsQuery = Student::where('school_id', $schoolId)
                         ->where('status', 'Active')
@@ -290,10 +299,16 @@ class FeeController extends ApiController
             });
         }
 
+        $message = "Generated {$created} invoice(s) for {$data['month']}.";
+        if ($skipped !== []) {
+            $message .= ' Skipped (no monthly fee set up): '.implode(', ', $skipped).'.';
+        }
+
         return response()->json([
             'status' => 'success',
-            'message' => "Generated {$created} invoice(s) for {$data['month']}.",
+            'message' => $message,
             'created' => $created,
+            'skipped_classes' => $skipped,
         ]);
     }
 

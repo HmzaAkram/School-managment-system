@@ -8,16 +8,22 @@ use App\Models\SchoolContract;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
+use App\Support\Countries;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class SchoolController extends ApiController
 {
     public function index(Request $request)
     {
-        $query = School::withCount(['users', 'students', 'teachers', 'classes'])->with('activeContract');
+        $country = $this->countryFilter($request);
+
+        $query = School::withCount(['users', 'students', 'teachers', 'classes'])
+            ->with('activeContract')
+            ->inCountry($country);
 
         if ($request->filled('search')) {
             $search = trim((string) $request->query('search'));
@@ -69,10 +75,13 @@ class SchoolController extends ApiController
             'current_page' => $paginator->currentPage(),
             'last_page' => $paginator->lastPage(),
             'per_page' => $paginator->perPage(),
+            // Money totals are only meaningful in one currency, so they follow the
+            // country filter. `currency` is null when the result mixes currencies.
+            'currency' => $this->singleCurrency($country),
             'totals' => [
-                'contract_amount' => (float) School::sum('contract_amount'),
-                'paid_amount' => (float) School::sum('paid_amount'),
-                'pending_amount' => (float) School::sum('pending_amount'),
+                'contract_amount' => (float) School::inCountry($country)->sum('contract_amount'),
+                'paid_amount' => (float) School::inCountry($country)->sum('paid_amount'),
+                'pending_amount' => (float) School::inCountry($country)->sum('pending_amount'),
             ],
         ]);
     }
@@ -88,6 +97,7 @@ class SchoolController extends ApiController
             'city' => 'nullable|string|max:100',
             'state' => 'nullable|string|max:100',
             'country' => 'nullable|string|max:100',
+            'country_code' => ['nullable', 'string', Rule::in(Countries::codes())],
             'address' => 'nullable|string',
             'website' => 'nullable|string|max:255',
             'principal_name' => 'nullable|string|max:255',
@@ -104,7 +114,7 @@ class SchoolController extends ApiController
             'admin_password' => 'required|string|min:6|confirmed',
         ]);
 
-        $start = $data['contract_start'] ? \Illuminate\Support\Carbon::parse($data['contract_start']) : now();
+        $start = ! empty($data['contract_start']) ? \Illuminate\Support\Carbon::parse($data['contract_start']) : now();
         $months = (int) ($data['contract_duration_months'] ?? 12);
         $end = $start->copy()->addMonths($months);
 
@@ -117,7 +127,9 @@ class SchoolController extends ApiController
                 'phone' => $data['phone'] ?? null,
                 'city' => $data['city'] ?? null,
                 'state' => $data['state'] ?? null,
-                'country' => $data['country'] ?? 'Pakistan',
+                'country_code' => $data['country_code']
+                    ?? Countries::codeFromName($data['country'] ?? null)
+                    ?? Countries::defaultCode(),
                 'address' => $data['address'] ?? null,
                 'website' => $data['website'] ?? null,
                 'principal_name' => $data['principal_name'] ?? null,
@@ -209,6 +221,7 @@ class SchoolController extends ApiController
             'city' => 'nullable|string|max:100',
             'state' => 'nullable|string|max:100',
             'country' => 'nullable|string|max:100',
+            'country_code' => ['sometimes', 'required', 'string', Rule::in(Countries::codes())],
             'address' => 'nullable|string',
             'website' => 'nullable|string|max:255',
             'tagline' => 'nullable|string|max:255',
@@ -228,6 +241,19 @@ class SchoolController extends ApiController
             'custom_domain' => 'nullable|string|max:255',
             'ssl_active' => 'sometimes|boolean',
         ]);
+
+        $newCountry = isset($data['country_code'])
+            ? strtoupper($data['country_code'])
+            : (array_key_exists('country', $data) ? Countries::codeFromName($data['country']) : null);
+
+        if ($newCountry !== null && $newCountry !== $school->country_code && $school->hasFinancialRecords()) {
+            throw ValidationException::withMessages([
+                'country_code' => [
+                    "This school already has fee or payment records in {$school->currency}. "
+                    .'Changing its country would change the currency of those amounts.',
+                ],
+            ]);
+        }
 
         $old = $school->only(array_keys($data));
         $school->update($data);

@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
+import { generatePassword } from "@/lib/password";
+import { formatMoney, useMarket, useSchoolCurrency } from "@/lib/market";
 import { useBodyScrollLock } from "@/lib/use-body-scroll-lock";
 import { ModalPortal } from "@/components/ui/modal-portal";
 import { 
@@ -41,6 +43,8 @@ interface TeacherItem {
 }
 
 export default function AdminTeachers() {
+  const currency = useSchoolCurrency();
+  const market = useMarket();
   const [teachers, setTeachers] = useState<TeacherItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +62,7 @@ export default function AdminTeachers() {
     first_name: "",
     last_name: "",
     email: "",
-    password: "Password123!",
+    password: generatePassword(),
     phone: "",
     employee_id: "",
     designation: "Teacher",
@@ -120,12 +124,13 @@ export default function AdminTeachers() {
           salary: parseFloat(formData.salary) || 0
         })
       });
+      alert(`Teacher added.\n\nLogin: ${formData.email}\nPassword: ${formData.password}\n\nPlease note these down and give them to the teacher.`);
       setShowAddModal(false);
       setFormData({
         first_name: "",
         last_name: "",
         email: "",
-        password: "Password123!",
+        password: generatePassword(),
         phone: "",
         employee_id: "",
         designation: "Teacher",
@@ -404,10 +409,10 @@ export default function AdminTeachers() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">First password * <span className="font-normal text-slate-400">(give it to the teacher)</span></label>
                   <input 
                     required
-                    type="password"
+                    type="text"
                     value={formData.password}
                     onChange={e => setFormData({...formData, password: e.target.value})}
                     className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm"
@@ -434,7 +439,7 @@ export default function AdminTeachers() {
                     value={formData.phone}
                     onChange={e => setFormData({...formData, phone: e.target.value})}
                     className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm"
-                    placeholder="+92 300 1234567"
+                    placeholder={market?.phone.placeholder || "Phone number"}
                   />
                 </div>
               </div>
@@ -459,7 +464,7 @@ export default function AdminTeachers() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Monthly Salary (PKR)</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Monthly Salary ({currency})</label>
                   <input 
                     type="number"
                     value={formData.salary}

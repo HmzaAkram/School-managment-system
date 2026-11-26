@@ -5,6 +5,8 @@ import gsap from "gsap";
 import { Phone, ArrowUpRight, Sparkles, Check, BarChart3, Users, Clock, Award, ChevronRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
+import { formatMoney } from "@/lib/market";
+import { demoHref, publicMarket } from "@/lib/site";
 
 // Dynamically import 3D HeroOrbit with SSR disabled for optimal Next.js rendering
 const HeroOrbit = dynamic(() => import("./HeroOrbit"), {
@@ -122,17 +124,17 @@ export default function Hero() {
                 id="hero-description"
                 className="text-base sm:text-lg text-[#5C564D] max-w-xl mb-9 leading-relaxed font-sans"
               >
-                The all-in-one ERP built for progressive institutions. Eliminate paper diaries, automate fee recoveries with 3-fold bank deposit challans, track biometric attendance, and give principals 360° real-time intelligence.
+                The all-in-one school system: monthly fee invoices and bank challans, attendance in a minute, results, and one-tap WhatsApp reminders to parents in their own language. Parents don&apos;t need an app.
               </p>
 
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center gap-4 mb-8 w-full sm:w-auto pointer-events-auto">
                 <a
-                  href="https://wa.me/923152123010?text=Hello%20Skoolms%20Team%2C%20I%20would%20like%20to%20book%20a%20demo%20for%20our%20school."
+                  href={demoHref()}
                   rel="noopener noreferrer"
                   className="hero-action-btn px-7 py-3.5 rounded-full bg-[#23201B] hover:bg-[#3D382F] text-white font-bold text-sm shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all inline-flex items-center gap-2"
                 >
-                  <span>Book a Demo (+92 315 2123010)</span>
+                  <span>{`Book a Demo${publicMarket().salesPhone ? ` (${publicMarket().salesPhone})` : ""}`}</span>
                   <ArrowUpRight size={15} className="text-[#C4993C]" />
                 </a>
 
@@ -286,13 +288,13 @@ export default function Hero() {
 
                   <div className="bg-white p-3.5 rounded-xl border border-[#EBE8E2] shadow-xs">
                     <span className="text-[10px] font-bold text-[#8C847B] uppercase tracking-wider block mb-1">Fee Collection</span>
-                    <div className="font-bold text-lg text-[#23201B] font-serif">PKR 4.8M</div>
+                    <div className="font-bold text-lg text-[#23201B] font-serif">{formatMoney(4_800_000, publicMarket().currency, { compact: true })}</div>
                     <span className="text-[10px] text-emerald-600 font-bold">↗ 96.4% recovery</span>
                   </div>
 
                   <div className="bg-white p-3.5 rounded-xl border border-[#EBE8E2] shadow-xs col-span-2 sm:col-span-1">
                     <span className="text-[10px] font-bold text-[#8C847B] uppercase tracking-wider block mb-1">Pending Fees</span>
-                    <div className="font-bold text-lg text-amber-700 font-serif">PKR 350K</div>
+                    <div className="font-bold text-lg text-amber-700 font-serif">{formatMoney(350_000, publicMarket().currency, { compact: true })}</div>
                     <span className="text-[10px] text-amber-700 font-semibold">18 installments due</span>
                   </div>
                 </div>

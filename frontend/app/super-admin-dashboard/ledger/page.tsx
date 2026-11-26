@@ -3,8 +3,12 @@
 import { useEffect, useState } from "react";
 import { Search, Filter, Download, FileText, Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
+import { formatMoney } from "@/lib/market";
+import { useSuperAdminCountry } from "@/lib/super-admin-country";
 
 export default function LedgerPage() {
+  // Company books (ledger, platform expenses) are kept in the company currency.
+  const { companyCurrency } = useSuperAdminCountry();
   const [searchTerm, setSearchTerm] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
   const [entries, setEntries] = useState<any[]>([]);
@@ -41,7 +45,7 @@ export default function LedgerPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold font-sora text-slate-900 mb-1">Financial Ledger</h1>
-          <p className="text-slate-500 text-sm">Detailed audit of all financial debit and credit transactions across the platform from MySQL.</p>
+          <p className="text-slate-500 text-sm">Detailed audit of all financial debit and credit transactions across the platform.</p>
         </div>
         <button 
           onClick={() => window.print()}
@@ -56,25 +60,25 @@ export default function LedgerPage() {
         <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Total Inflow (Credits)</span>
           <div className="font-sora font-extrabold text-xl text-emerald-600 mt-1">
-            PKR {Number(totals.credits || 0).toLocaleString()}
+            {formatMoney(totals.credits || 0, companyCurrency)}
           </div>
         </div>
         <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Total Outflow (Debits)</span>
           <div className="font-sora font-extrabold text-xl text-red-600 mt-1">
-            PKR {Number(totals.debits || 0).toLocaleString()}
+            {formatMoney(totals.debits || 0, companyCurrency)}
           </div>
         </div>
         <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Net Platform Flow</span>
           <div className="font-sora font-extrabold text-xl text-amber-600 mt-1">
-            PKR {Number(totals.net || 0).toLocaleString()}
+            {formatMoney(totals.net || 0, companyCurrency)}
           </div>
         </div>
         <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Closing Balance</span>
           <div className="font-sora font-extrabold text-xl text-slate-900 mt-1">
-            PKR {Number(totals.closing_balance || 0).toLocaleString()}
+            {formatMoney(totals.closing_balance || 0, companyCurrency)}
           </div>
         </div>
       </div>
@@ -114,7 +118,7 @@ export default function LedgerPage() {
           {loading ? (
             <div className="py-16 text-center text-slate-500">
               <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2 text-[#D4A843]" />
-              <p className="text-xs">Loading ledger entries from MySQL...</p>
+              <p className="text-xs">Loading ledger entries...</p>
             </div>
           ) : (
             <table className="w-full text-sm">
@@ -148,20 +152,20 @@ export default function LedgerPage() {
                       </td>
                       <td className="py-4 px-6 text-right">
                         {debit > 0 ? (
-                          <span className="font-semibold text-red-600 font-mono text-xs">- PKR {debit.toLocaleString()}</span>
+                          <span className="font-semibold text-red-600 font-mono text-xs">- {formatMoney(debit, companyCurrency)}</span>
                         ) : (
                           <span className="text-slate-400 font-mono">-</span>
                         )}
                       </td>
                       <td className="py-4 px-6 text-right">
                         {credit > 0 ? (
-                          <span className="font-semibold text-emerald-600 font-mono text-xs">+ PKR {credit.toLocaleString()}</span>
+                          <span className="font-semibold text-emerald-600 font-mono text-xs">+ {formatMoney(credit, companyCurrency)}</span>
                         ) : (
                           <span className="text-slate-400 font-mono">-</span>
                         )}
                       </td>
                       <td className="py-4 px-6 text-right font-bold text-slate-900 bg-slate-50/30 font-mono text-xs">
-                        PKR {Number(entry.balance || 0).toLocaleString()}
+                        {formatMoney(entry.balance || 0, companyCurrency)}
                       </td>
                     </tr>
                   );

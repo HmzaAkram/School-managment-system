@@ -6,12 +6,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Check } from "lucide-react";
 import { api } from "@/lib/api";
+import { demoHref, demoLoginFor } from "@/lib/site";
 
 export default function Login() {
   const router = useRouter();
-  const [role, setRole] = useState<'super-admin' | 'admin' | 'teacher' | 'student'>('super-admin');
-  const [email, setEmail] = useState('superadmin@skoolms.com');
-  const [password, setPassword] = useState('password123');
+  const [role, setRole] = useState<'super-admin' | 'admin' | 'teacher' | 'student'>('admin');
+  const [email, setEmail] = useState(() => demoLoginFor('admin')?.email ?? '');
+  const [password, setPassword] = useState(() => demoLoginFor('admin')?.password ?? '');
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -110,12 +111,12 @@ export default function Login() {
         </div>
 
         {/* Admin Tip */}
-        <div className="relative z-10 bg-white/10 border border-white/20 backdrop-blur rounded-2xl p-5">
+        <div className={`relative z-10 bg-white/10 border border-white/20 backdrop-blur rounded-2xl p-5 ${demoLoginFor(role) ? '' : 'hidden'}`}>
           <p className="text-white/90 text-sm font-medium mb-1">
             Demo Credentials
           </p>
           <div className="text-white/80 text-xs font-mono">
-            {role === 'super-admin' ? 'superadmin@skoolms.com' : `${role}@greenwood.com`}<br />password123
+            {demoLoginFor(role)?.email}<br />{demoLoginFor(role)?.password}
           </div>
         </div>
       </div>
@@ -146,8 +147,9 @@ export default function Login() {
                     type="button"
                     onClick={() => {
                       setRole(r.value as any);
-                      setEmail(r.value === 'super-admin' ? 'superadmin@skoolms.com' : r.value === 'admin' ? 'admin@greenwood.com' : r.value === 'teacher' ? 'teacher@greenwood.com' : 'student@greenwood.com');
-                      setPassword('password123');
+                      const demo = demoLoginFor(r.value);
+                      if (demo) { setEmail(demo.email); setPassword(demo.password); }
+                      // Demo logins fill in only when enabled (see lib/site.ts).
                       setError('');
                     }}
                     className={`p-3 rounded-xl border-2 transition-all flex flex-col items-center gap-2 ${
@@ -214,7 +216,7 @@ export default function Login() {
             <p className="text-center text-sm text-slate-500 mt-8">
               Don&apos;t have an account?{" "}
               <a
-                href="https://wa.me/923152123010?text=Hello%20Skoolms%20Team%2C%20I%20would%20like%20to%20book%20a%20demo%20for%20our%20school."
+                href={demoHref()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-primary hover:text-accent transition-colors"

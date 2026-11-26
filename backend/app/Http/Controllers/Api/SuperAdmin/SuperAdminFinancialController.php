@@ -19,7 +19,12 @@ class SuperAdminFinancialController extends ApiController
 
     public function payments(Request $request)
     {
+        $country = $this->countryFilter($request);
         $query = SchoolPayment::with('school');
+
+        if ($country) {
+            $query->whereIn('school_id', School::inCountry($country)->select('id'));
+        }
 
         if ($request->filled('school_id')) {
             $query->where('school_id', $request->query('school_id'));
@@ -60,6 +65,10 @@ class SuperAdminFinancialController extends ApiController
             'current_page' => $paginator->currentPage(),
             'last_page' => $paginator->lastPage(),
             'per_page' => $paginator->perPage(),
+            // Null when the rows span currencies; the totals are then not comparable.
+            'currency' => $request->filled('school_id')
+                ? School::find($request->query('school_id'))?->currency
+                : $this->singleCurrency($country),
             'totals' => [
                 'total' => (float) $totals->total,
                 'completed' => (float) $totals->completed,

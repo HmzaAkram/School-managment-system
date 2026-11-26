@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
+import { formatMoney, useSchoolCurrency } from "@/lib/market";
 import { Loader2, AlertCircle, Calendar, Megaphone } from "lucide-react";
 
 export default function StudentOverview() {
+  const currency = useSchoolCurrency();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -49,14 +51,14 @@ export default function StudentOverview() {
 
   const cards = [
     { 
-      label: 'Overall GPA', 
-      value: stats.gpa ? `${stats.gpa}/4.0` : (stats.overall_percentage ? `${stats.overall_percentage}%` : 'N/A'), 
+      label: 'Overall Result',
+      value: stats.overall_percentage != null ? `${stats.overall_percentage}%` : (stats.gpa != null ? `GPA ${Number(stats.gpa).toFixed(2)}` : '—'),
       icon: '🎓', 
       color: 'from-primary to-accent' 
     },
     { 
       label: 'Avg Attendance', 
-      value: stats.attendance_percentage ? `${stats.attendance_percentage}%` : '100%', 
+      value: stats.attendance_percentage != null ? `${stats.attendance_percentage}%` : '—',
       icon: '📋', 
       color: 'from-accent to-accent-cyan' 
     },
@@ -68,7 +70,7 @@ export default function StudentOverview() {
     },
     { 
       label: 'Fees Status', 
-      value: stats.fee_status === 'Paid' ? 'Paid ✓' : (stats.total_pending_fee > 0 ? `Due PKR ${stats.total_pending_fee}` : stats.fee_status || 'Paid ✓'), 
+      value: stats.fee_status === 'Paid' ? 'Paid ✓' : (stats.total_pending_fee > 0 ? `Due ${formatMoney(stats.total_pending_fee, currency)}` : stats.fee_status || 'Paid ✓'), 
       icon: '💰', 
       color: stats.fee_status === 'Overdue' ? 'from-red-500 to-red-600' : 'from-emerald-500 to-emerald-600' 
     },

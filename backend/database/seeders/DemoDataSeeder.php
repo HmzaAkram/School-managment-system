@@ -141,7 +141,7 @@ class DemoDataSeeder extends Seeder
                 'email' => 'info@greenwood.edu.pk',
                 'website' => 'https://greenwood.edu.pk',
                 'tagline' => 'Excellence in Education Since 1985',
-                'principal_name' => 'Dr. Eleanor Vance',
+                'principal_name' => 'Dr. Saima Qureshi',
                 'status' => 'Active',
                 'subscription_status' => 'Active',
                 'plan' => 'Premium',
@@ -459,7 +459,7 @@ class DemoDataSeeder extends Seeder
             'dismissal_time' => '14:30',
             'grading_scale' => 'A+ / A / B+ / B / C+ / C / D / F',
             'pass_percentage' => '33',
-            'currency' => 'PKR',
+            'currency' => $school->currency,
             'late_marking_grace_minutes' => '15',
             'sms_provider' => 'MSGate',
             'report_card_template' => 'Standard',
@@ -480,7 +480,7 @@ class DemoDataSeeder extends Seeder
             ['start_date' => '2025-04-01', 'end_date' => '2026-03-31', 'is_current' => false, 'is_active' => false]
         );
 
-        $admin = $this->user('admin@greenwood.com', 'Arthur Pendleton', 'school_admin', $schoolId, '+92 300 4127788');
+        $admin = $this->user('admin@greenwood.com', 'Nadeem Akhtar', 'school_admin', $schoolId, '+92 300 4127788');
 
         // ── Classes & sections ──
         $classes = [];
@@ -563,7 +563,7 @@ class DemoDataSeeder extends Seeder
 
         $teachers = [];
         foreach ($teacherDefs as $i => [$email, $first, $last, $empId, $designation, $dept, $qualification, $years, $gender, $salary, $subjectCodes]) {
-            $user = $this->user($email, "{$first} {$last}", 'teacher', $schoolId, '+92 30'.(1 + $i).'76543210');
+            $user = $this->user($email, "{$first} {$last}", 'teacher', $schoolId, '+92 30'.(1 + $i).' 7654321');
 
             $teachers[$email] = Teacher::updateOrCreate(
                 ['school_id' => $schoolId, 'employee_id' => $empId],
@@ -605,11 +605,17 @@ class DemoDataSeeder extends Seeder
         }
 
         // ── Students & parents ──
-        $firstNames = ['Alexander', 'Priya', 'Daniel', 'Sofia', 'Omar', 'Emma', 'Yusuf', 'Zara', 'Liam', 'Aisha',
-            'Noah', 'Maya', 'Hassan', 'Chloe', 'Bilal', 'Nadia', 'Ethan', 'Leila', 'Marcus', 'Hana',
-            'Ryan', 'Iqra', 'Victor', 'Amara', 'Kai'];
-        $lastNames = ['Wright', 'Sharma', 'Okonkwo', 'Rossi', 'Haddad', 'Müller', 'Khan', 'Ahmed', 'Byrne', 'Siddiqui',
-            'Novak', 'Tanaka', 'Farooq', 'Dubois', 'Aslam', 'Iqbal', 'Silva', 'Nasser', 'Osei', 'Kim'];
+        // Greenwood is a Lahore school, so its demo pupils have Pakistani names.
+        // [first name, gender]: gender comes from the name so the two never disagree.
+        $firstNames = [['Ahmed', 'Male'], ['Ayesha', 'Female'], ['Hamza', 'Male'], ['Fatima', 'Female'], ['Bilal', 'Male'],
+            ['Zainab', 'Female'], ['Usman', 'Male'], ['Hira', 'Female'], ['Ali', 'Male'], ['Maryam', 'Female'],
+            ['Hassan', 'Male'], ['Iqra', 'Female'], ['Saad', 'Male'], ['Amna', 'Female'], ['Umar', 'Male'],
+            ['Laiba', 'Female'], ['Abdullah', 'Male'], ['Mahnoor', 'Female'], ['Zain', 'Male'], ['Sana', 'Female'],
+            ['Haris', 'Male'], ['Areeba', 'Female'], ['Fahad', 'Male'], ['Eman', 'Female'], ['Rayyan', 'Male']];
+        $lastNames = ['Khan', 'Ahmed', 'Malik', 'Raza', 'Butt', 'Qureshi', 'Siddiqui', 'Chaudhry', 'Hussain', 'Iqbal',
+            'Sheikh', 'Mirza', 'Abbasi', 'Javed', 'Aslam', 'Farooq', 'Rehman', 'Nawaz', 'Hashmi', 'Baig'];
+        $fatherNames = ['Tariq', 'Imran', 'Asif', 'Khalid', 'Naveed', 'Shahid', 'Farhan', 'Waqas', 'Rashid', 'Zahid', 'Kamran', 'Adnan'];
+        $motherNames = ['Samina', 'Nadia', 'Rubina', 'Saima', 'Farah', 'Shazia', 'Uzma', 'Bushra'];
 
         $students = [];
         $parents = [];
@@ -620,10 +626,9 @@ class DemoDataSeeder extends Seeder
             $count = $gi === 2 ? 24 : 12 + $gi * 2;
 
             for ($i = 0; $i < $count; $i++) {
-                $fn = $firstNames[($gi * 7 + $i) % count($firstNames)];
+                [$fn, $gender] = $firstNames[($gi * 7 + $i) % count($firstNames)];
                 $ln = $lastNames[($gi * 5 + $i * 3) % count($lastNames)];
                 $section = $classSections[$i % max(1, $classSections->count())] ?? null;
-                $gender = $i % 3 === 0 ? 'Female' : 'Male';
                 $roll = (string) ((int) ($def['level'] * 100) + $i + 1);
                 $email = strtolower($fn.'.'.$ln.$roll).'@student.greenwood.edu.pk';
 
@@ -674,25 +679,25 @@ class DemoDataSeeder extends Seeder
                 $student->first_name.' '.$student->last_name.' (Guardian)',
                 'parent',
                 $schoolId,
-                '+92 31'.($i % 9).'2345678'
+                '+92 31'.($i % 9).' '.(2345600 + $i)
             );
 
             $parent = ParentModel::updateOrCreate(
                 ['user_id' => $pUser->id],
                 [
                     'school_id' => $schoolId,
-                    'father_name' => $i % 2 === 0 ? $student->last_name.' Senior' : 'Mr. '.$student->last_name,
-                    'father_phone' => '+92 31'.($i % 9).'2345678',
+                    'father_name' => $fatherNames[$i % count($fatherNames)].' '.$student->last_name,
+                    'father_phone' => '+92 31'.($i % 9).' '.(2345600 + $i),
                     'father_email' => 'father.'.$student->roll_number.'@greenwood.edu.pk',
                     'father_occupation' => ['Engineer', 'Doctor', 'Accountant', 'Businessman', 'Architect'][$i % 5],
-                    'mother_name' => 'Mrs. '.$student->last_name,
-                    'mother_phone' => '+92 32'.($i % 9).'2345678',
+                    'mother_name' => $motherNames[$i % count($motherNames)].' '.$student->last_name,
+                    'mother_phone' => '+92 32'.($i % 9).' '.(2345600 + $i),
                     'mother_occupation' => ['Homemaker', 'Teacher', 'Pharmacist', 'Bank Manager'][$i % 4],
                     'occupation' => ['Engineer', 'Doctor', 'Accountant', 'Businessman', 'Architect'][$i % 5],
                     'income' => 250000 + ($i % 8) * 75000,
-                    'alternate_phone' => '+92 33'.($i % 9).'2345678',
+                    'alternate_phone' => '+92 33'.($i % 9).' '.(2345600 + $i),
                     'address' => $student->address,
-                    'emergency_contact' => '+92 34'.($i % 9).'2345678',
+                    'emergency_contact' => '+92 34'.($i % 9).' '.(2345600 + $i),
                 ]
             );
 
@@ -709,6 +714,14 @@ class DemoDataSeeder extends Seeder
 
         $studentUser = $this->user('student@greenwood.com', $primaryStudent->first_name.' '.$primaryStudent->last_name, 'student', $schoolId);
         $primaryStudent->update(['user_id' => $studentUser->id]);
+
+        // Demo pupils were renamed (Nov 2026), so re-seeding an existing database
+        // would leave their old logins behind. Remove demo-school student logins
+        // that no pupil uses any more (hard delete, so the emails can be reused).
+        User::where('school_id', $schoolId)
+            ->where('role', 'student')
+            ->whereNotIn('id', Student::withTrashed()->where('school_id', $schoolId)->whereNotNull('user_id')->select('user_id'))
+            ->forceDelete();
 
         $parentUser = $this->user('parent@greenwood.com', $primaryStudent->last_name.' Family', 'parent', $schoolId, '+92 300 9988776');
         $demoParent = ParentModel::updateOrCreate(
@@ -785,7 +798,9 @@ class DemoDataSeeder extends Seeder
 
         $rows = [];
         $now = now();
-        $statuses = ['Present', 'Present', 'Present', 'Present', 'Late', 'Absent', 'Half-Day', 'Excused'];
+        // About 88% present, like a typical school day: a few late, a few absent.
+        $statuses = ['Present', 'Present', 'Present', 'Present', 'Present', 'Present', 'Late', 'Present',
+            'Present', 'Present', 'Present', 'Present', 'Present', 'Absent', 'Present', 'Excused'];
 
         // 60 school days, weekdays only.
         for ($d = 60; $d >= 0; $d--) {

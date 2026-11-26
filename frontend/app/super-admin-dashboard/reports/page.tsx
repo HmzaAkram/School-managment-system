@@ -6,8 +6,12 @@ import {
   DollarSign, Activity, Loader2, Printer, ShieldCheck, Building2
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { formatMoney } from "@/lib/market";
+import { useSuperAdminCountry } from "@/lib/super-admin-country";
 
 export default function ReportsPage() {
+  // Company books (ledger, platform expenses) are kept in the company currency.
+  const { companyCurrency } = useSuperAdminCountry();
   const [reportData, setReportData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [selectedMonths, setSelectedMonths] = useState(12);
@@ -38,7 +42,7 @@ export default function ReportsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold font-sora text-slate-900 mb-1">Platform Reports & Analytics</h1>
-          <p className="text-slate-500 text-sm">Real-time audited financial and operational metrics pulled directly from MySQL database.</p>
+          <p className="text-slate-500 text-sm">Live financial and operational metrics.</p>
         </div>
         <div className="flex items-center gap-3">
           <select
@@ -82,15 +86,15 @@ export default function ReportsPage() {
             <div className="space-y-2.5 pt-2 border-t border-slate-100 text-xs">
               <div className="flex justify-between">
                 <span className="text-slate-500">Gross Realized Revenue:</span>
-                <span className="font-bold text-emerald-600 font-mono">PKR {Number(revenue.total_revenue || 0).toLocaleString()}</span>
+                <span className="font-bold text-emerald-600 font-mono">{formatMoney(revenue.total_revenue || 0, companyCurrency)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Total Platform Expenses:</span>
-                <span className="font-bold text-red-600 font-mono">PKR {Number(revenue.total_expenses || 0).toLocaleString()}</span>
+                <span className="font-bold text-red-600 font-mono">{formatMoney(revenue.total_expenses || 0, companyCurrency)}</span>
               </div>
               <div className="flex justify-between border-t border-slate-100 pt-1.5">
                 <span className="font-bold text-slate-800">Net Platform Profit:</span>
-                <span className="font-extrabold text-slate-900 font-mono">PKR {Number(revenue.net_profit || 0).toLocaleString()}</span>
+                <span className="font-extrabold text-slate-900 font-mono">{formatMoney(revenue.net_profit || 0, companyCurrency)}</span>
               </div>
             </div>
           </div>
@@ -173,7 +177,7 @@ export default function ReportsPage() {
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Total Contract Value Pipeline:</span>
-                <span className="font-bold text-[#996B1E] font-mono">PKR {Number(renewals.total_pipeline_value ?? 0).toLocaleString()}</span>
+                <span className="font-bold text-[#996B1E] font-mono">{formatMoney(renewals.total_pipeline_value ?? 0, companyCurrency)}</span>
               </div>
               <div className="flex justify-between border-t border-slate-100 pt-1.5">
                 <span className="text-slate-500">Pending Renewal Actions:</span>

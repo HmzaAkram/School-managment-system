@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { api } from "@/lib/api";
+import { formatMoney, whatsappLink } from "@/lib/market";
+import { useSuperAdminCountry, withCountry } from "@/lib/super-admin-country";
 import { useBodyScrollLock } from "@/lib/use-body-scroll-lock";
 import { ModalPortal } from "@/components/ui/modal-portal";
 
@@ -24,7 +26,12 @@ function generateShortCode(schoolName: string): string {
 }
 
 export default function SchoolsPage() {
+  const { country, countries, defaultCountry, packFor, query } = useSuperAdminCountry();
   const [schools, setSchools] = useState<any[]>([]);
+  // Server-side totals for the selected country; currency is null when they mix currencies.
+  const [listTotals, setListTotals] = useState<{ currency: string | null; paid: number; contract: number }>({
+    currency: null, paid: 0, contract: 0,
+  });
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -63,6 +70,7 @@ export default function SchoolsPage() {
     email: "",
     city: "",
     state: "",
+    country_code: "",
     address: "",
     status: "Active",
     contract_amount: 0,
@@ -75,8 +83,13 @@ export default function SchoolsPage() {
     setLoading(true);
     setError("");
     try {
-      const res = await api.get("/super-admin/schools?per_page=100");
+      const res = await api.get(withCountry("/super-admin/schools?per_page=100", query));
       setSchools(res?.data || []);
+      setListTotals({
+        currency: res?.currency ?? null,
+        paid: Number(res?.totals?.paid_amount || 0),
+        contract: Number(res?.totals?.contract_amount || 0),
+      });
     } catch (err: any) {
       setError(err?.message || "Failed to load schools from database.");
     } finally {
@@ -86,7 +99,8 @@ export default function SchoolsPage() {
 
   useEffect(() => {
     fetchSchools();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
 
   // New Contract Form State
   const [formData, setFormData] = useState({
@@ -97,7 +111,8 @@ export default function SchoolsPage() {
     admin: "",
     phone: "",
     email: "",
-    location: "Lahore, Punjab",
+    countryCode: "",
+    location: "",
     students: 1000,
     teachers: 60,
     perStudentFee: 20,
@@ -110,6 +125,12 @@ export default function SchoolsPage() {
     adminPassword: "",
     adminPasswordConfirm: "",
   });
+
+  // New schools default to the country being viewed; the form can change it.
+  const formCountry = formData.countryCode || country || defaultCountry;
+  const formPack = packFor(formCountry);
+  const formCurrency = formPack?.currency || listTotals.currency || "PKR";
+  const formLocationPlaceholder = formPack?.region_label ? `City, ${formPack.region_label}` : "City";
 
   // Derived calculations for form
   const saasFeePerStudent = Math.round((formData.perStudentFee * formData.saasSharePercent) / 100);
@@ -158,10 +179,11 @@ export default function SchoolsPage() {
         code,
         logo: formData.logo || null,
         email: schoolEmail,
-        phone: formData.phone || "+92 300 0000000",
+        phone: formData.phone.trim() || null,
         principal_name: formData.admin,
-        city: formData.location.split(",")[0]?.trim() || "Lahore",
-        state: formData.location.split(",")[1]?.trim() || "Punjab",
+        country_code: formCountry,
+        city: formData.location.split(",")[0]?.trim() || null,
+        state: formData.location.split(",")[1]?.trim() || null,
         plan: "Standard",
         contract_amount: totalContractValue,
         contract_start: formData.contractStart,
@@ -188,7 +210,8 @@ export default function SchoolsPage() {
         admin: "",
         phone: "",
         email: "",
-        location: "Lahore, Punjab",
+        countryCode: "",
+        location: "",
         students: 1000,
         teachers: 60,
         perStudentFee: 20,
@@ -227,8 +250,9 @@ export default function SchoolsPage() {
       principal_name: school.principal_name || "",
       phone: school.phone || "",
       email: school.email || "",
-      city: school.city || "Lahore",
-      state: school.state || "Punjab",
+      city: school.city || "",
+      state: school.state || "",
+      country_code: school.country_code || defaultCountry,
       address: school.address || "",
       status: school.status || "Active",
       contract_amount: Number(school.contract_amount || 0),
@@ -252,6 +276,7 @@ export default function SchoolsPage() {
         email: editFormData.email,
         city: editFormData.city,
         state: editFormData.state,
+        country_code: editFormData.country_code,
         address: editFormData.address,
         status: editFormData.status,
         contract_amount: editFormData.contract_amount,
@@ -262,7 +287,9 @@ export default function SchoolsPage() {
       setEditingSchool(null);
       await fetchSchools();
     } catch (err: any) {
-      alert(err?.message || "Failed to update school.");
+      // e.g. "This school already has fee or payment records in PKR..." for a country change.
+      const details = err?.data?.errors ? Object.values(err.data.errors).flat().join(" ") : "";
+      alert(details || err?.message || "Failed to update school.");
     } finally {
       setSubmitting(false);
     }
@@ -293,8 +320,9 @@ export default function SchoolsPage() {
   });
 
   const totalManagedStudents = schools.reduce((a, s) => a + Number(s.students_count || 0), 0);
-  const totalContractAmt = schools.reduce((a, s) => a + Number(s.contract_amount || 0), 0);
-  const totalPaidAmt = schools.reduce((a, s) => a + Number(s.paid_amount || 0), 0);
+  // Money totals come from the server so they never add AED to PKR.
+  const listMoney = (v: number, opts?: { compact?: boolean }) =>
+    listTotals.currency ? formatMoney(v, listTotals.currency, opts) : "Mixed currencies";
   const now = new Date();
 
   return (
@@ -307,7 +335,7 @@ export default function SchoolsPage() {
             School Contracts & Revenue Shares
           </h1>
           <p className="text-[#706B62] text-sm">
-            Manage school deals, student capacity tiers, and revenue split terms connected to MySQL.
+            Manage school deals, student capacity tiers, and revenue split terms.
           </p>
         </div>
         
@@ -350,13 +378,13 @@ export default function SchoolsPage() {
         <div>
           <span className="text-[10px] font-bold text-[#8C847B] uppercase tracking-wider block">Total Realized Revenue</span>
           <div className="font-serif font-bold text-xl text-emerald-700">
-            PKR {totalPaidAmt.toLocaleString()}
+            {listMoney(listTotals.paid)}
           </div>
         </div>
         <div>
           <span className="text-[10px] font-bold text-[#8C847B] uppercase tracking-wider block">Annual Contract Pipeline</span>
           <div className="font-serif font-bold text-xl text-[#996B1E]">
-            PKR {(totalContractAmt / 1000000).toFixed(2)}M
+            {listMoney(listTotals.contract, { compact: true })}
           </div>
         </div>
       </div>
@@ -459,7 +487,11 @@ export default function SchoolsPage() {
                             <div className="text-[11px] text-[#706B62] flex items-center gap-2 mt-0.5">
                               <span>{school.principal_name || "School Principal"}</span>
                               <span>•</span>
-                              <span className="flex items-center gap-1"><MapPin size={10} /> {[school.city, school.state].filter(Boolean).join(", ") || "Pakistan"}</span>
+                              <span className="flex items-center gap-1">
+                                <MapPin size={10} />
+                                {packFor(school.country_code)?.flag}{" "}
+                                {[school.city, school.state].filter(Boolean).join(", ") || packFor(school.country_code)?.short_name || school.country}
+                              </span>
                             </div>
                           </div>
                         </div>
@@ -475,7 +507,7 @@ export default function SchoolsPage() {
                       <td className="py-4 px-3 text-center">
                         <div className="inline-block p-1.5 rounded-lg bg-[#FAF3E5] border border-[#EBE5D9]">
                           <div className="font-bold text-[11px] text-[#996B1E]">
-                            PKR {Number(school.per_student_fee || 20)} / student
+                            {formatMoney(school.per_student_fee || 20, school.currency)} / student
                           </div>
                           <div className="text-[10px] text-[#706B62] font-mono">
                             {Number(school.saas_share_percent || 50)}% SaaS share
@@ -506,10 +538,10 @@ export default function SchoolsPage() {
                       {/* Paid / Total */}
                       <td className="py-4 px-4 text-right">
                         <div className="font-mono font-bold text-xs text-emerald-700">
-                          PKR {Number(school.paid_amount || 0).toLocaleString()}
+                          {formatMoney(school.paid_amount, school.currency)}
                         </div>
                         <div className="text-[10px] text-[#8C847B]">
-                          of PKR {Number(school.contract_amount || 0).toLocaleString()}
+                          of {formatMoney(school.contract_amount, school.currency)}
                         </div>
                       </td>
 
@@ -541,15 +573,32 @@ export default function SchoolsPage() {
                             <Trash2 size={13} />
                           </button>
 
-                          <a
-                            href={`https://wa.me/923152123010?text=Hello%20${encodeURIComponent(school.principal_name || school.name)}%2C%20this%20is%20regarding%20your%20Skoolms%20SaaS%20Contract.`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="p-1.5 rounded-lg border border-[#D9D4CC] bg-white text-[#23201B] hover:bg-[#FAF8F5] transition-all shadow-xs"
-                            title="Contact via WhatsApp"
-                          >
-                            <MessageSquare size={13} className="text-[#C4993C]" />
-                          </a>
+                          {(() => {
+                            // Message the school's own number (it used to open the Skoolms number).
+                            const wa = whatsappLink(
+                              school.phone,
+                              `Hello ${school.principal_name || school.name}, this is regarding your Skoolms contract.`,
+                              packFor(school.country_code)?.phone.code,
+                            );
+                            return wa ? (
+                              <a
+                                href={wa}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="p-1.5 rounded-lg border border-[#D9D4CC] bg-white text-[#23201B] hover:bg-[#FAF8F5] transition-all shadow-xs"
+                                title="Contact via WhatsApp"
+                              >
+                                <MessageSquare size={13} className="text-[#C4993C]" />
+                              </a>
+                            ) : (
+                              <span
+                                className="p-1.5 rounded-lg border border-[#EBE5D9] bg-white opacity-40 cursor-not-allowed"
+                                title="No phone number on file for this school"
+                              >
+                                <MessageSquare size={13} className="text-[#8C847B]" />
+                              </span>
+                            );
+                          })()}
                         </div>
                       </td>
 
@@ -587,7 +636,7 @@ export default function SchoolsPage() {
                   New School Contract Agreement
                 </DialogPrimitive.Title>
                 <DialogPrimitive.Description className="text-xs text-[#706B62]">
-                  Saves directly into MySQL database and activates school instance.
+                  Creates the school and its admin login.
                 </DialogPrimitive.Description>
               </div>
               <button 
@@ -807,12 +856,33 @@ export default function SchoolsPage() {
                 />
               </div>
 
+              <div>
+                <label className="block text-xs font-bold text-[#4A453E] mb-1">Country *</label>
+                <select
+                  value={formCountry}
+                  onChange={e => setFormData({ ...formData, countryCode: e.target.value })}
+                  className="w-full p-2.5 bg-[#FAF8F5] border border-[#D9D4CC] rounded-xl text-xs text-[#23201B] focus:bg-white focus:outline-none focus:border-[#C4993C]"
+                >
+                  {countries.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.flag} {c.name}{c.ready ? "" : " (draft)"}
+                    </option>
+                  ))}
+                </select>
+                {formPack && (
+                  <p className="text-[10px] text-[#706B62] mt-1">
+                    The school&apos;s portal will use {formPack.currency}, {formPack.national_id.label} and {formPack.tax.name}.
+                    {" "}This can&apos;t be changed after money is recorded.
+                  </p>
+                )}
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-[#4A453E] mb-1">Contact Phone</label>
-                  <input 
-                    type="text" 
-                    placeholder="+92 300 1234567"
+                  <input
+                    type="text"
+                    placeholder={formPack?.phone.placeholder || "Phone number"}
                     value={formData.phone}
                     onChange={e => setFormData({...formData, phone: e.target.value})}
                     className="w-full p-2.5 bg-[#FAF8F5] border border-[#D9D4CC] rounded-xl text-xs text-[#23201B] focus:bg-white focus:outline-none focus:border-[#C4993C]"
@@ -820,9 +890,9 @@ export default function SchoolsPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#4A453E] mb-1">City / Location</label>
-                  <input 
-                    type="text" 
-                    placeholder="Lahore, Punjab"
+                  <input
+                    type="text"
+                    placeholder={formLocationPlaceholder}
                     value={formData.location}
                     onChange={e => setFormData({...formData, location: e.target.value})}
                     className="w-full p-2.5 bg-[#FAF8F5] border border-[#D9D4CC] rounded-xl text-xs text-[#23201B] focus:bg-white focus:outline-none focus:border-[#C4993C]"
@@ -849,7 +919,7 @@ export default function SchoolsPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#706B62] mb-1">Per Student Fee (PKR)</label>
+                    <label className="block text-[10px] font-bold text-[#706B62] mb-1">Per Student Fee ({formCurrency})</label>
                     <input 
                       type="number" 
                       min="1" 
@@ -902,11 +972,11 @@ export default function SchoolsPage() {
                 <div className="p-3 bg-white rounded-xl border border-[#EBE5D9] flex justify-between items-center text-xs">
                   <div>
                     <span className="text-[10px] text-[#706B62] block">Monthly SaaS Revenue:</span>
-                    <strong className="text-emerald-700 font-mono font-bold">PKR {monthlySaaSRevenue.toLocaleString()}</strong>
+                    <strong className="text-emerald-700 font-mono font-bold">{formatMoney(monthlySaaSRevenue, formCurrency)}</strong>
                   </div>
                   <div className="text-right">
                     <span className="text-[10px] text-[#706B62] block">1-Year Total Contract Value:</span>
-                    <strong className="text-[#996B1E] font-mono font-bold">PKR {totalContractValue.toLocaleString()}</strong>
+                    <strong className="text-[#996B1E] font-mono font-bold">{formatMoney(totalContractValue, formCurrency)}</strong>
                   </div>
                 </div>
               </div>
@@ -1151,11 +1221,31 @@ export default function SchoolsPage() {
                 </div>
               </div>
 
+              <div>
+                <label className="block text-xs font-bold text-[#4A453E] mb-1">Country</label>
+                <select
+                  value={editFormData.country_code}
+                  onChange={e => setEditFormData({ ...editFormData, country_code: e.target.value })}
+                  className="w-full p-2.5 bg-[#FAF8F5] border border-[#D9D4CC] rounded-xl text-xs text-[#23201B] focus:bg-white focus:outline-none focus:border-[#C4993C]"
+                >
+                  {countries.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.flag} {c.name}{c.ready ? "" : " (draft)"}
+                    </option>
+                  ))}
+                </select>
+                {editingSchool && editFormData.country_code !== editingSchool.country_code && (
+                  <p className="text-[10px] text-amber-700 mt-1">
+                    Amounts will be read as {packFor(editFormData.country_code)?.currency}. Schools that already have fee or payment records can&apos;t change country.
+                  </p>
+                )}
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-[#4A453E] mb-1">City</label>
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     value={editFormData.city}
                     onChange={e => setEditFormData({...editFormData, city: e.target.value})}
                     className="w-full p-2.5 bg-[#FAF8F5] border border-[#D9D4CC] rounded-xl text-xs text-[#23201B] focus:bg-white focus:outline-none focus:border-[#C4993C]"
@@ -1177,7 +1267,9 @@ export default function SchoolsPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#4A453E] mb-1">Contract Total Deal (PKR)</label>
+                  <label className="block text-xs font-bold text-[#4A453E] mb-1">
+                    Contract Total Deal ({packFor(editFormData.country_code)?.currency || editingSchool?.currency})
+                  </label>
                   <input 
                     type="number" 
                     min="0"
@@ -1187,7 +1279,9 @@ export default function SchoolsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#4A453E] mb-1">Total Paid (PKR)</label>
+                  <label className="block text-xs font-bold text-[#4A453E] mb-1">
+                    Total Paid ({packFor(editFormData.country_code)?.currency || editingSchool?.currency})
+                  </label>
                   <input 
                     type="number" 
                     min="0"

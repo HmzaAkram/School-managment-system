@@ -12,6 +12,8 @@ use App\Models\Student;
 use App\Models\SupportTicket;
 use App\Models\Teacher;
 use App\Models\User;
+use App\Support\Countries;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -20,30 +22,50 @@ class SuperAdminDashboardController extends ApiController
     /** Number of months of trend history to report. */
     private const TREND_MONTHS = 12;
 
-    public function stats()
+    /**
+     * Platform KPIs, optionally for one country (`?country=AE`).
+     *
+     * Stored amounts carry no currency of their own (a school's country decides
+     * it), so money is only summed when every school in view shares a currency.
+     * Otherwise money fields are null and `by_country` gives per-currency totals.
+     * Company expenses are company-wide and kept in the company currency, so
+     * expenses and net profit are only reported in the all-countries view.
+     */
+    public function stats(Request $request)
     {
         $now = now();
+        $country = $this->countryFilter($request);
+        $currency = $this->singleCurrency($country);
+        $companyCurrency = Countries::companyCurrency();
+        $showMoney = $currency !== null;
+        $showCompanyPnl = $country === null && $currency === $companyCurrency;
 
-        $totalSchools = School::count();
-        $activeSchools = School::where('status', 'Active')->count();
-        $totalStudents = Student::count();
-        $totalTeachers = Teacher::count();
-        $totalUsers = User::count();
+        // School ids in view, as a sub-query; null means every school.
+        $schoolIds = $country ? School::inCountry($country)->select('id') : null;
+        $scoped = fn ($query) => $schoolIds ? $query->whereIn('school_id', $schoolIds) : $query;
 
-        $totalRevenue = (float) SchoolPayment::where('status', 'Completed')->sum('amount');
+        $totalSchools = School::inCountry($country)->count();
+        $activeSchools = School::inCountry($country)->where('status', 'Active')->count();
+        $totalStudents = $scoped(Student::query())->count();
+        $totalTeachers = $scoped(Teacher::query())->count();
+        $totalUsers = $scoped(User::query())->count();
+
+        $totalRevenue = (float) $scoped(SchoolPayment::where('status', 'Completed'))->sum('amount');
         $totalExpenses = (float) Expense::whereNull('school_id')->sum('amount');
         $netProfit = $totalRevenue - $totalExpenses;
 
-        $pendingContracts = SchoolContract::whereIn('status', ['Pending', 'Pending Renewal'])->count();
-        $activeContracts = SchoolContract::where('status', 'Active')->count();
-        $expiringContracts = SchoolContract::whereIn('status', ['Active', 'Pending Renewal'])
+        $contracts = fn () => $scoped(SchoolContract::query());
+
+        $pendingContracts = $contracts()->whereIn('status', ['Pending', 'Pending Renewal'])->count();
+        $activeContracts = $contracts()->where('status', 'Active')->count();
+        $expiringContracts = $contracts()->whereIn('status', ['Active', 'Pending Renewal'])
             ->whereNotNull('end_date')
             ->whereDate('end_date', '>=', $now->toDateString())
             ->whereDate('end_date', '<=', $now->copy()->addDays(60)->toDateString())
             ->count();
 
         // ARR: forward-looking value of all active contracts / per-student billing.
-        $activeContractRows = SchoolContract::where('status', 'Active')->get();
+        $activeContractRows = $contracts()->where('status', 'Active')->get();
         $arr = (float) $activeContractRows->sum(function (SchoolContract $c) {
             if ((float) $c->total_contract_value > 0) {
                 return (float) $c->total_contract_value;
@@ -56,22 +78,31 @@ class SuperAdminDashboardController extends ApiController
             return 0;
         });
 
-        $contractValueTotal = (float) SchoolContract::sum('total_contract_value');
-        $totalPaid = (float) SchoolContract::sum('total_paid_amount');
-        $totalPending = (float) SchoolContract::sum('total_pending_amount');
+        $contractValueTotal = (float) $contracts()->sum('total_contract_value');
+        $totalPaid = (float) $contracts()->sum('total_paid_amount');
+        $totalPending = (float) $contracts()->sum('total_pending_amount');
 
-        $openTickets = SupportTicket::whereIn('status', ['Open', 'In Progress'])->count();
+        $openTickets = $scoped(SupportTicket::query())->whereIn('status', ['Open', 'In Progress'])->count();
 
         // Recent schools
-        $recentSchools = School::withCount(['users', 'students', 'teachers'])->latest()->take(5)->get();
+        $recentSchools = School::inCountry($country)->withCount(['users', 'students', 'teachers'])->latest()->take(5)->get();
 
         // Recent payments
-        $recentPayments = SchoolPayment::with('school')->latest('payment_date')->take(5)->get();
+        $recentPayments = $scoped(SchoolPayment::with('school'))->latest('payment_date')->take(5)->get();
 
-        $monthlyRevenue = $this->monthlySeries('school_payments', 'payment_date', 'amount', "status = 'Completed'");
-        $monthlyExpenses = $this->monthlySeries('expenses', 'expense_date', 'amount', 'school_id IS NULL');
+        $monthlyRevenue = $showMoney
+            ? $this->monthlySeries($scoped(DB::table('school_payments')->where('status', 'Completed')), 'payment_date', 'amount')
+            : [];
+        $monthlyExpenses = $showCompanyPnl
+            ? $this->monthlySeries(DB::table('expenses')->whereNull('school_id'), 'expense_date', 'amount')
+            : [];
+
+        $money = fn (float $value) => $showMoney ? $value : null;
 
         return response()->json([
+            'country' => $country,
+            'currency' => $currency,
+            'company_currency' => $companyCurrency,
             'summary' => [
                 'total_schools' => $totalSchools,
                 'active_schools' => $activeSchools,
@@ -79,20 +110,21 @@ class SuperAdminDashboardController extends ApiController
                 'total_students' => $totalStudents,
                 'total_teachers' => $totalTeachers,
                 'total_users' => $totalUsers,
-                'total_revenue' => $totalRevenue,
-                'total_expenses' => $totalExpenses,
-                'net_profit' => $netProfit,
-                'profit_margin' => $totalRevenue > 0 ? round($netProfit / $totalRevenue * 100, 2) : 0.0,
+                'total_revenue' => $money($totalRevenue),
+                'total_expenses' => $showCompanyPnl ? $totalExpenses : null,
+                'net_profit' => $showCompanyPnl ? $netProfit : null,
+                'profit_margin' => $showCompanyPnl && $totalRevenue > 0 ? round($netProfit / $totalRevenue * 100, 2) : null,
                 'pending_contracts' => $pendingContracts,
                 'active_contracts' => $activeContracts,
                 'expiring_contracts' => $expiringContracts,
                 'open_tickets' => $openTickets,
-                'total_contract_value' => $contractValueTotal,
-                'total_paid_amount' => $totalPaid,
-                'total_pending_amount' => $totalPending,
-                'arr' => round($arr, 2),
-                'saas_share' => (float) LedgerEntry::where('type', 'Credit')->where('category', 'like', '%SaaS%')->sum('credit'),
+                'total_contract_value' => $money($contractValueTotal),
+                'total_paid_amount' => $money($totalPaid),
+                'total_pending_amount' => $money($totalPending),
+                'arr' => $money(round($arr, 2)),
+                'saas_share' => $money((float) $scoped(LedgerEntry::where('type', 'Credit'))->where('category', 'like', '%SaaS%')->sum('credit')),
             ],
+            'by_country' => $this->byCountry(),
             'recent_schools' => $recentSchools,
             'recent_payments' => $recentPayments,
             'monthly_revenue' => $monthlyRevenue,
@@ -101,21 +133,67 @@ class SuperAdminDashboardController extends ApiController
     }
 
     /**
+     * One row per country that has schools, each in its own currency, so the
+     * all-countries view can show money without adding AED to PKR.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function byCountry(): array
+    {
+        $schools = School::query()
+            ->selectRaw('country_code, COUNT(*) as schools')
+            ->groupBy('country_code')
+            ->pluck('schools', 'country_code');
+
+        $perSchoolCountry = fn ($query, string $table) => $query
+            ->join('schools', 'schools.id', '=', "{$table}.school_id")
+            ->whereNull('schools.deleted_at')
+            ->groupBy('schools.country_code');
+
+        $studentsTable = (new Student)->getTable();
+        $students = $perSchoolCountry(Student::query(), $studentsTable)
+            ->selectRaw('schools.country_code as code, COUNT(*) as total')
+            ->pluck('total', 'code');
+
+        $revenue = $perSchoolCountry(DB::table('school_payments')->where('school_payments.status', 'Completed'), 'school_payments')
+            ->selectRaw('schools.country_code as code, SUM(school_payments.amount) as total')
+            ->pluck('total', 'code');
+
+        $pending = $perSchoolCountry(DB::table('school_contracts'), 'school_contracts')
+            ->selectRaw('schools.country_code as code, SUM(school_contracts.total_pending_amount) as total')
+            ->pluck('total', 'code');
+
+        return $schools->map(function ($count, $code) use ($students, $revenue, $pending) {
+            $pack = Countries::get($code);
+
+            return [
+                'country' => $code,
+                'name' => $pack['short_name'],
+                'flag' => $pack['flag'],
+                'currency' => $pack['currency'],
+                'schools' => (int) $count,
+                'students' => (int) ($students[$code] ?? 0),
+                'revenue' => round((float) ($revenue[$code] ?? 0), 2),
+                'pending' => round((float) ($pending[$code] ?? 0), 2),
+            ];
+        })->sortByDesc('schools')->values()->all();
+    }
+
+    /**
      * Build a contiguous, ascending 12-month series for a money column.
      * Missing months are emitted as zero so charts never show phantom gaps.
      *
      * @return array<int,array{month:string,total:float}>
      */
-    private function monthlySeries(string $table, string $dateColumn, string $amountColumn, string $where): array
+    private function monthlySeries(QueryBuilder $query, string $dateColumn, string $amountColumn): array
     {
         $driver = DB::connection()->getDriverName();
         $expr = $driver === 'sqlite'
             ? "strftime('%Y-%m', {$dateColumn})"
             : "DATE_FORMAT({$dateColumn}, '%Y-%m')";
 
-        $rows = DB::table($table)
+        $rows = $query
             ->selectRaw("{$expr} as month, SUM({$amountColumn}) as total")
-            ->whereRaw($where)
             ->whereNotNull($dateColumn)
             ->groupBy('month')
             ->pluck('total', 'month');

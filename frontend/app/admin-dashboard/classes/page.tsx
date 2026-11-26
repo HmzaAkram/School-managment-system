@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
+import { formatMoney, useSchoolCurrency } from "@/lib/market";
 import { 
   Search, Plus, Filter, Users, UserCheck, Activity, 
   BookOpen, Clock, Calendar, Loader2, AlertCircle, X, Check, Edit2, Trash2,
@@ -41,6 +42,7 @@ interface StudentInClass {
 }
 
 export default function AdminClasses() {
+  const currency = useSchoolCurrency();
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [teachers, setTeachers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -390,7 +392,7 @@ export default function AdminClasses() {
                 {/* Monthly fee badge */}
                 <div className="mb-4 inline-flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200/80 px-3 py-1.5 rounded-xl text-xs font-bold">
                   <DollarSign size={13} className="text-amber-600" />
-                  <span>Tuition Fee: PKR {fee.toLocaleString()} / mo</span>
+                  <span>Tuition Fee: {formatMoney(fee, currency)} / mo</span>
                 </div>
                 
                 {/* Metrics */}
@@ -514,7 +516,7 @@ export default function AdminClasses() {
               <div className="bg-amber-50/60 p-3.5 rounded-2xl border border-amber-200/70">
                 <label className="block text-xs font-bold text-amber-900 mb-1 flex items-center gap-1.5">
                   <DollarSign size={14} className="text-amber-700" />
-                  <span>Monthly Tuition Fee (PKR) *</span>
+                  <span>Monthly Tuition Fee ({currency}) *</span>
                 </label>
                 <input 
                   required

@@ -7,10 +7,13 @@ import {
   Receipt, ArrowUpRight, Plus, Clock, CheckCircle2, AlertCircle
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { formatMoney } from "@/lib/market";
+import { useSuperAdminCountry, withCountry } from "@/lib/super-admin-country";
 import Link from "next/link";
 
 export default function SuperAdminDashboard() {
   const router = useRouter();
+  const { country, setCountry, query, companyCurrency } = useSuperAdminCountry();
   const [stats, setStats] = useState<any>(null);
   const [schoolsList, setSchoolsList] = useState<any[]>([]);
   const [expensesList, setExpensesList] = useState<any[]>([]);
@@ -24,8 +27,8 @@ export default function SuperAdminDashboard() {
       setError("");
       try {
         const [statsRes, schoolsRes, expensesRes] = await Promise.all([
-          api.get("/super-admin/stats"),
-          api.get("/super-admin/schools?per_page=15"),
+          api.get(withCountry("/super-admin/stats", query)),
+          api.get(withCountry("/super-admin/schools?per_page=15", query)),
           api.get("/super-admin/expenses?per_page=4"),
         ]);
         setStats(statsRes);
@@ -46,21 +49,29 @@ export default function SuperAdminDashboard() {
       }
     };
     load();
-  }, [router]);
+  }, [router, query]);
 
   const summary = stats?.summary || {};
   const monthlyRevenue: any[] = stats?.monthly_revenue || [];
+  const byCountry: any[] = stats?.by_country || [];
+  // The server only sums money when every school in view shares one currency.
+  // null = this view mixes currencies (e.g. AED + PKR), so totals are hidden.
+  const currency: string | null = stats?.currency ?? null;
+  const money = (v: unknown, opts?: { compact?: boolean }) => (currency ? formatMoney(v, currency, opts) : "—");
+  // Company expenses are company-wide, so P&L only exists in the all-countries view.
+  const hasCompanyPnl = summary.net_profit !== null && summary.net_profit !== undefined;
   const totalStudents = summary.total_students ?? 0;
   const totalSchools = summary.total_schools ?? 0;
-  const totalPaidRevenue = summary.total_revenue ?? 0;
-  const totalExpensesThisMonth = summary.total_expenses ?? 0;
-  const netProfit = summary.net_profit ?? 0;
-  const profitMarginPercent = totalPaidRevenue > 0 ? ((netProfit / totalPaidRevenue) * 100).toFixed(1) : "0";
+  const totalPaidRevenue = Number(summary.total_revenue ?? 0);
+  const totalExpensesThisMonth = Number(summary.total_expenses ?? 0);
+  const netProfit = Number(summary.net_profit ?? 0);
+  const profitMarginPercent = hasCompanyPnl && summary.profit_margin !== null ? Number(summary.profit_margin).toFixed(1) : null;
   // All totals come from the server-side aggregate in /super-admin/stats so they
   // cover every row, not just the current page of the contracts table.
-  const totalPendingDue = summary.total_pending_amount ?? 0;
+  const totalPendingDue = Number(summary.total_pending_amount ?? 0);
   const totalContractValueAll = summary.total_contract_value ?? 0;
-  const latestMonth = monthlyRevenue.length > 0 ? monthlyRevenue[0] : null;
+  // The monthly series is oldest-first, so the latest month is the last entry.
+  const latestMonth = monthlyRevenue.length > 0 ? monthlyRevenue[monthlyRevenue.length - 1] : null;
   const monthlySaaSRecurring = latestMonth ? Number(latestMonth.total || 0) : 0;
   const annualRecurring = summary.arr ?? 0;
 
@@ -163,8 +174,8 @@ export default function SuperAdminDashboard() {
               </div>
               <p className="text-xs text-[#706B62] mt-0.5">
                 {expiring
-                  ? <>Contract (PKR {Number(alertSchool.contract_amount || 0).toLocaleString()} total • {alertSchool.students_count ?? 0} students) expires on <strong>{String(alertSchool.contract_end).slice(0, 10)}</strong>. Review renewal terms with {alertSchool.principal_name || "the school principal"}.</>
-                  : <>PKR {Number(alertSchool.pending_amount || 0).toLocaleString()} pending of PKR {Number(alertSchool.contract_amount || 0).toLocaleString()} contract. Follow up with {alertSchool.principal_name || "the school principal"}.</>}
+                  ? <>Contract ({formatMoney(alertSchool.contract_amount, alertSchool.currency)} total • {alertSchool.students_count ?? 0} students) expires on <strong>{String(alertSchool.contract_end).slice(0, 10)}</strong>. Review renewal terms with {alertSchool.principal_name || "the school principal"}.</>
+                  : <>{formatMoney(alertSchool.pending_amount, alertSchool.currency)} pending of {formatMoney(alertSchool.contract_amount, alertSchool.currency)} contract. Follow up with {alertSchool.principal_name || "the school principal"}.</>}
               </p>
             </div>
           </div>
@@ -186,7 +197,7 @@ export default function SuperAdminDashboard() {
           </div>
           <p className="text-[11px] font-bold text-[#8C847B] uppercase tracking-wider">Monthly SaaS Revenue (MRR)</p>
           <div className="font-serif font-bold text-2xl text-[#23201B] mt-1">
-            PKR {monthlySaaSRecurring.toLocaleString()}
+            {money(monthlySaaSRecurring)}
           </div>
           <div className="text-[11px] text-[#706B62] mt-2 flex items-center gap-1">
             <span>From <strong>{totalStudents.toLocaleString()}</strong> billable students</span>
@@ -205,10 +216,10 @@ export default function SuperAdminDashboard() {
           </div>
           <p className="text-[11px] font-bold text-[#8C847B] uppercase tracking-wider">Annual Recurring Revenue (ARR)</p>
           <div className="font-serif font-bold text-2xl text-[#23201B] mt-1">
-            PKR {(annualRecurring / 1000000).toFixed(2)}M
+            {money(annualRecurring, { compact: true })}
           </div>
           <div className="text-[11px] text-[#706B62] mt-2">
-            PKR {totalContractValueAll.toLocaleString()} total contracted • {totalSchools} schools
+            {money(totalContractValueAll)} total contracted • {totalSchools} schools
           </div>
         </div>
 
@@ -219,19 +230,21 @@ export default function SuperAdminDashboard() {
               <CreditCard size={20} />
             </div>
             <span className="text-[11px] font-bold px-2 py-0.5 bg-red-50 text-red-600 rounded-full">
-              Due: PKR {totalPendingDue.toLocaleString()}
+              Due: {money(totalPendingDue)}
             </span>
           </div>
           <p className="text-[11px] font-bold text-[#8C847B] uppercase tracking-wider">Total Realized Collection</p>
           <div className="font-serif font-bold text-2xl text-emerald-700 mt-1">
-            PKR {totalPaidRevenue.toLocaleString()}
+            {money(totalPaidRevenue)}
           </div>
           <div className="text-[11px] text-[#706B62] mt-2 flex items-center justify-between">
             <span>Recovery Rate</span>
             <span className="font-bold text-[#23201B]">
-              {totalPaidRevenue + totalPendingDue > 0
-                ? ((totalPaidRevenue / (totalPaidRevenue + totalPendingDue)) * 100).toFixed(1)
-                : "0.0"}%
+              {!currency
+                ? "—"
+                : `${totalPaidRevenue + totalPendingDue > 0
+                    ? ((totalPaidRevenue / (totalPaidRevenue + totalPendingDue)) * 100).toFixed(1)
+                    : "0.0"}%`}
             </span>
           </div>
         </div>
@@ -242,19 +255,74 @@ export default function SuperAdminDashboard() {
             <div className="w-10 h-10 rounded-xl bg-[#FAF3E5] flex items-center justify-center text-[#23201B]">
               <Receipt size={20} />
             </div>
-            <span className="text-[11px] font-bold px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full">
-              Margin: {profitMarginPercent}%
-            </span>
+            {profitMarginPercent !== null && (
+              <span className="text-[11px] font-bold px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full">
+                Margin: {profitMarginPercent}%
+              </span>
+            )}
           </div>
           <p className="text-[11px] font-bold text-[#8C847B] uppercase tracking-wider">Net Platform Profit</p>
           <div className="font-serif font-bold text-2xl text-[#23201B] mt-1">
-            PKR {netProfit.toLocaleString()}
+            {hasCompanyPnl ? formatMoney(netProfit, companyCurrency) : "—"}
           </div>
           <div className="text-[11px] text-[#706B62] mt-2 flex items-center justify-between">
-            <span>Expenses: PKR {totalExpensesThisMonth.toLocaleString()}</span>
+            <span>
+              {hasCompanyPnl
+                ? `Expenses: ${formatMoney(totalExpensesThisMonth, companyCurrency)}`
+                : country
+                  ? "Company-wide — see All countries"
+                  : "Mixed currencies — pick a country"}
+            </span>
           </div>
         </div>
       </div>
+
+      {/* ── Per-country breakdown (all-countries view, more than one country) ── */}
+      {!country && byCountry.length > 1 && (
+        <div className="bg-white rounded-2xl border border-[#EBE5D9] shadow-xs p-6">
+          <div className="mb-4">
+            <h2 className="font-serif font-bold text-lg text-[#23201B]">Countries</h2>
+            <p className="text-xs text-[#706B62]">
+              {currency
+                ? "Schools and money per country."
+                : "These countries use different currencies, so money is shown per country. Pick a country to see its full dashboard."}
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="bg-[#FAF8F5] border-b border-[#EBE5D9] text-[#706B62]">
+                  <th className="text-left py-3 px-4 font-bold uppercase tracking-wider">Country</th>
+                  <th className="text-center py-3 px-3 font-bold uppercase tracking-wider">Schools</th>
+                  <th className="text-center py-3 px-3 font-bold uppercase tracking-wider">Students</th>
+                  <th className="text-right py-3 px-4 font-bold uppercase tracking-wider">Collected</th>
+                  <th className="text-right py-3 px-4 font-bold uppercase tracking-wider">Pending</th>
+                  <th className="py-3 px-4" />
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F2EFE9]">
+                {byCountry.map((row) => (
+                  <tr key={row.country} className="hover:bg-[#FAF8F5]/80 transition-colors">
+                    <td className="py-3 px-4 font-bold text-sm text-[#23201B]">{row.flag} {row.name}</td>
+                    <td className="py-3 px-3 text-center font-bold">{row.schools}</td>
+                    <td className="py-3 px-3 text-center">{Number(row.students).toLocaleString()}</td>
+                    <td className="py-3 px-4 text-right font-mono font-bold text-emerald-700">{formatMoney(row.revenue, row.currency)}</td>
+                    <td className="py-3 px-4 text-right font-mono text-red-600">{formatMoney(row.pending, row.currency)}</td>
+                    <td className="py-3 px-4 text-right">
+                      <button
+                        onClick={() => setCountry(row.country)}
+                        className="text-xs font-bold text-[#996B1E] hover:underline"
+                      >
+                        Open →
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* ── Middle Section: Active School Contracts ── */}
       <div className="bg-white rounded-2xl border border-[#EBE5D9] shadow-xs p-6">
@@ -329,7 +397,7 @@ export default function SuperAdminDashboard() {
 
                     <td className="py-4 px-4 text-right">
                       <div className="font-bold text-sm text-[#23201B] font-mono">
-                        PKR {Number(s.contract_amount || 0).toLocaleString()}
+                        {formatMoney(s.contract_amount, s.currency)}
                       </div>
                       <span className="text-[10px] text-emerald-600 font-semibold">total deal</span>
                     </td>
@@ -354,10 +422,10 @@ export default function SuperAdminDashboard() {
 
                     <td className="py-4 px-4 text-right">
                       <div className="font-bold text-xs text-emerald-700 font-mono">
-                        PKR {Number(s.paid_amount || 0).toLocaleString()}
+                        {formatMoney(s.paid_amount, s.currency)}
                       </div>
                       <div className="text-[10px] text-[#8C847B]">
-                        of PKR {Number(s.contract_amount || 0).toLocaleString()}
+                        of {formatMoney(s.contract_amount, s.currency)}
                       </div>
                     </td>
 
@@ -415,9 +483,13 @@ export default function SuperAdminDashboard() {
                     <div className="flex items-center justify-between text-xs font-bold text-[#23201B] mb-2">
                       <span>{m.month}</span>
                       <div className="flex items-center gap-4">
-                        <span className="text-emerald-700">Revenue: PKR {m.revenue.toLocaleString()}</span>
-                        <span className="text-red-600">Expenses: PKR {m.expenses.toLocaleString()}</span>
-                        <span className="text-[#996B1E] font-extrabold">Net Profit: PKR {m.net.toLocaleString()}</span>
+                        <span className="text-emerald-700">Revenue: {money(m.revenue)}</span>
+                        {hasCompanyPnl && (
+                          <>
+                            <span className="text-red-600">Expenses: {formatMoney(m.expenses, companyCurrency)}</span>
+                            <span className="text-[#996B1E] font-extrabold">Net Profit: {formatMoney(m.net, companyCurrency)}</span>
+                          </>
+                        )}
                       </div>
                     </div>
 
@@ -497,7 +569,7 @@ export default function SuperAdminDashboard() {
                   </div>
                   <div className="text-right flex-shrink-0">
                     <div className="text-xs font-bold text-red-600 font-mono">
-                      - PKR {Number(exp.amount || 0).toLocaleString()}
+                      - {formatMoney(exp.amount, companyCurrency)}
                     </div>
                     <span className="text-[9px] text-emerald-700 font-semibold">{exp.payment_method}</span>
                   </div>

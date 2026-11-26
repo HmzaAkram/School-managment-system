@@ -18,8 +18,10 @@ import {
   AlertCircle
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { formatMoney, useSchoolCurrency } from "@/lib/market";
 
 export default function AdminReports() {
+  const currency = useSchoolCurrency();
   const [reportType, setReportType] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -68,7 +70,7 @@ export default function AdminReports() {
 
   const reportsList = [
     { title: "Consolidated Student Term Performance & Marks", category: "academic", format: "Database Export", size: "Live Records", date: `Synchronized ${new Date().toLocaleDateString()}`, count: `${resultsReport?.by_subject?.length || 0} Subjects` },
-    { title: "Monthly Fee Collection & Defaulter Ledger", category: "financial", format: "Excel / CSV", size: "Live Invoices", date: `Billed: PKR ${billed.toLocaleString()}`, count: `PKR ${collected.toLocaleString()} Collected` },
+    { title: "Monthly Fee Collection & Defaulter Ledger", category: "financial", format: "Excel / CSV", size: "Live Invoices", date: `Billed: ${formatMoney(billed, currency)}`, count: `${formatMoney(collected, currency)} Collected` },
     { title: "Student Attendance & Absentee Trends Analysis", category: "attendance", format: "Audit Log", size: "Live Register", date: `Current Month`, count: `${attRate}% Present` },
     { title: "Faculty & Staff Attendance and Workload Audit", category: "attendance", format: "Verified Log", size: "Staff Data", date: `Active Roster`, count: `${staffCount} Staff Members` },
     { title: "Institutional Enrolment & Capacity Breakdown", category: "academic", format: "Executive PDF", size: "School Demographics", date: `Term Session`, count: `${totalStudents} Active Students` },
@@ -90,7 +92,7 @@ export default function AdminReports() {
           </div>
           <h1 className="text-3xl font-extrabold text-[#23201B] font-sora">Institutional Reports & Analytics</h1>
           <p className="text-sm text-[#706B62] mt-1">
-            Comprehensive audit reports, financial ledgers, and academic metric summaries from MySQL.
+            Comprehensive audit reports, financial ledgers, and academic metric summaries.
           </p>
         </div>
 
@@ -114,8 +116,8 @@ export default function AdminReports() {
       {/* Highlights Bar */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: "Overall Attendance Rate", value: `${attRate}%`, change: "Verified biometric & roll call", icon: Users, color: "text-emerald-700", bg: "bg-emerald-50/60 border-emerald-200/80" },
-          { label: "Fee Collection Efficiency", value: `${feeRate}%`, change: `PKR ${collected.toLocaleString()} collected`, icon: CreditCard, color: "text-[#C4993C]", bg: "bg-[#FFFDF9] border-[#F1EAD9]" },
+          { label: "Overall Attendance Rate", value: `${attRate}%`, change: "From daily roll call", icon: Users, color: "text-emerald-700", bg: "bg-emerald-50/60 border-emerald-200/80" },
+          { label: "Fee Collection Efficiency", value: `${feeRate}%`, change: `${formatMoney(collected, currency)} collected`, icon: CreditCard, color: "text-[#C4993C]", bg: "bg-[#FFFDF9] border-[#F1EAD9]" },
           { label: "Total Enrolled Students", value: totalStudents.toString(), change: "Across all academic sections", icon: TrendingUp, color: "text-blue-700", bg: "bg-blue-50/60 border-blue-200/80" },
           { label: "Teaching Faculty", value: staffCount.toString(), change: "Staff members on roster", icon: CheckCircle, color: "text-purple-700", bg: "bg-purple-50/60 border-purple-200/80" },
         ].map((stat, i) => (

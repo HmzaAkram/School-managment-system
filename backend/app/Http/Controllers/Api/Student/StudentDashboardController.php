@@ -128,10 +128,16 @@ class StudentDashboardController extends ApiController
         // Assignments
         $assignmentIds = Assignment::where('school_id', $schoolId)
             ->when($student->class_id, fn ($q) => $q->where('class_id', $student->class_id))
-            ->when($student->section_id, fn ($q) => $q->where('section_id', $student->section_id))
+            // Homework set for the whole class has no section; it is still this child's.
+            ->when($student->section_id, fn ($q) => $q->where(fn ($s) => $s
+                ->whereNull('section_id')
+                ->orWhere('section_id', $student->section_id)))
             ->pluck('id');
 
-        $mySubmissions = AssignmentSubmission::where('student_id', $student->id)->get();
+        // Only this child's current assignments count, so "done" can never exceed the total.
+        $mySubmissions = AssignmentSubmission::where('student_id', $student->id)
+            ->whereIn('assignment_id', $assignmentIds)
+            ->get();
         $submittedIds = $mySubmissions->pluck('assignment_id');
         $gradedIds = $mySubmissions->where('status', 'Graded')->pluck('assignment_id');
 

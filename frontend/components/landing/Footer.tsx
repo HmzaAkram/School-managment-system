@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Twitter, Linkedin, Instagram, Phone } from "lucide-react";
+import { demoHref, publicMarket } from "@/lib/site";
 
 const companyLinks = [
   { label: "About Us",   href: "/about" },
@@ -71,15 +72,15 @@ export default function Footer() {
             <h4 className="font-sora font-semibold text-white mb-1">Contact</h4>
             <span className="text-sm" style={{ color: "#A09A91" }}>hello@skoolms.app</span>
             <a
-              href="https://wa.me/923152123010"
+              href={demoHref()}
               rel="noopener noreferrer"
               className="text-sm inline-flex items-center gap-1.5 transition-colors"
               style={{ color: "#A09A91" }}
             >
               <Phone size={14} style={{ color: "#C4993C" }} />
-              +92 315 2123010
+              {publicMarket().salesPhone ?? "Book a demo"}
             </a>
-            <span className="text-sm leading-relaxed" style={{ color: "#A09A91" }}>Pakistan</span>
+            <span className="text-sm leading-relaxed" style={{ color: "#A09A91" }}>{publicMarket().name}</span>
           </div>
 
         </div>

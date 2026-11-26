@@ -3,6 +3,8 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { TrendingUp, CheckCircle } from "lucide-react";
+import { formatMoney } from "@/lib/market";
+import { publicMarket } from "@/lib/site";
 
 export default function DashboardPreview() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -141,7 +143,7 @@ export default function DashboardPreview() {
                     <div className="w-7 h-7 rounded-full bg-gradient-primary flex items-center justify-center text-white text-[9px] font-bold">P</div>
                   </div>
                   <div className="grid grid-cols-4 gap-2">
-                    {[["👨‍🎓","1,248","Students"],["📋","96.4%","Attendance"],["💰","PKR 4.8M","Fees"],["👨‍🏫","84","Staff"]].map(([icon,val,lbl]) => (
+                    {[["👨‍🎓","1,248","Students"],["📋","96.4%","Attendance"],["💰",formatMoney(4_800_000, publicMarket().currency, { compact: true }),"Fees"],["👨‍🏫","84","Staff"]].map(([icon,val,lbl]) => (
                       <div key={lbl as string} className="rounded-lg p-2 shadow-sm" style={{ backgroundColor: "#FFFFFF", border: "1px solid var(--color-border)" }}>
                         <div className="text-sm">{icon as string}</div>
                         <div className="text-[11px] font-bold" style={{ color: "var(--color-text)" }}>{val as string}</div>

@@ -13,6 +13,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class StudentController extends ApiController
 {
@@ -132,7 +133,9 @@ class StudentController extends ApiController
             'opening_balance' => 'nullable|numeric|min:0',
         ]);
 
-        $student = DB::transaction(function () use ($data, $schoolId) {
+        $parentLogin = null;
+
+        $student = DB::transaction(function () use ($data, $schoolId, &$parentLogin) {
             $email = $data['email'] ?? $this->generateStudentEmail($data);
 
             $user = User::create([
@@ -170,7 +173,7 @@ class StudentController extends ApiController
             ]);
 
             if (! empty($data['father_name'])) {
-                $parentProfile = $this->createParent($schoolId, $data);
+                $parentProfile = $this->createParent($schoolId, $data, $parentLogin);
                 $student->parents()->attach($parentProfile->id, [
                     'relationship' => 'Father',
                     'is_primary' => true,
@@ -205,6 +208,8 @@ class StudentController extends ApiController
             'status' => 'success',
             'message' => 'Student enrolled successfully',
             'student' => $student->load(['user', 'class', 'section', 'parents']),
+            // Shown to the admin once so they can hand it over; only for a newly created parent account.
+            'parent_login' => $parentLogin,
         ], 201);
     }
 
@@ -537,22 +542,33 @@ class StudentController extends ApiController
 
     // ─────────────────────────── Helpers ───────────────────────────
 
-    private function createParent(int $schoolId, array $data): ParentModel
+    /**
+     * @param  array{email: string, password: string}|null  $newLogin  set when a new parent account is created
+     */
+    private function createParent(int $schoolId, array $data, ?array &$newLogin = null): ParentModel
     {
         $email = $data['father_email']
             ?? 'parent_'.strtolower(preg_replace('/[^a-z0-9]/i', '', $data['first_name'].$data['last_name'])).'.'.substr(sha1((string) $data['admission_number']), 0, 6).'@school.local';
+
+        // Every parent gets their own random password (a shared default would let
+        // anyone who knows a parent's email open their child's records).
+        $password = Str::password(10, symbols: false);
 
         $user = User::firstOrCreate(
             ['email' => $email],
             [
                 'name' => $data['father_name'],
-                'password' => Hash::make('parent123'),
+                'password' => Hash::make($password),
                 'role' => 'parent',
                 'school_id' => $schoolId,
                 'phone' => $data['father_phone'] ?? null,
                 'status' => 'Active',
             ]
         );
+
+        if ($user->wasRecentlyCreated) {
+            $newLogin = ['email' => $email, 'password' => $password];
+        }
 
         return ParentModel::updateOrCreate(
             ['user_id' => $user->id],

@@ -1,12 +1,9 @@
 import type { Metadata, Viewport } from 'next'
 import { Sora, DM_Sans } from 'next/font/google'
-import dynamic from 'next/dynamic'
+// Already a client component; `dynamic(..., { ssr: false })` is not allowed in a
+// Server Component like this layout and stopped the app from compiling.
+import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
-
-const Analytics = dynamic(
-  () => import('@vercel/analytics/next').then((mod) => mod.Analytics),
-  { ssr: false }
-)
 
 const sora = Sora({
   subsets: ['latin'],
@@ -32,7 +29,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: 'Skoolms — School Management System',
-  description: 'The all-in-one platform trusted by 500+ schools. Manage students, fees, attendance, staff, and reports from one beautiful dashboard.',
+  description: 'School management that works on WhatsApp. Manage students, fees, attendance, staff and results in one place, and remind parents in one tap.',
   icons: {
     icon: [
       { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },

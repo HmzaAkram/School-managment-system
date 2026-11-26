@@ -5,19 +5,19 @@ import gsap from "gsap";
 import { Check, X, ArrowRight } from "lucide-react";
 
 const problems = [
-  "Paper roll-call registers — easily lost, manipulated, or inaccurate",
-  "Cash & physical cheque collection — lost slips, unrecorded reconciliation",
-  "Informal WhatsApp groups — unprofessional and impossible to audit",
-  "Unconnected Excel gradebooks — error-prone GPA and manual report cards",
-  "Filing cabinets for faculty records — zero instant access during audits",
+  "Paper attendance registers that get lost or never checked",
+  "Fee registers and cash slips, with no clear list of who still owes",
+  "Calling parents one by one about fees and absences",
+  "Excel gradebooks and hand-written results",
+  "Staff records spread across files and cupboards",
 ];
 
 const solutions = [
-  "Instant biometric & web roll-call with automated SMS alerts to parents",
-  "Integrated banking fee collection with live defaulter ledgers & receipts",
-  "Certified student & guardian portal with verified teacher homework diaries",
-  "Automated exam scheduling, weighted rubric calculations, & PDF transcripts",
-  "Comprehensive HR suite: staff attendance, automated payroll, & leave rosters",
+  "Attendance by class in a minute, on any phone or laptop",
+  "Monthly fee invoices, payment records and a live list of defaulters",
+  "One-tap WhatsApp reminders and absence alerts in the parent's language",
+  "Exam terms, date sheets, marks entry and results for every class",
+  "Teacher profiles, timetables and daily staff attendance in one place",
 ];
 
 export default function ProblemSolution() {
