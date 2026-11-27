@@ -6,5 +6,9 @@ __v0_jsx-dev-runtime.ts
 # Common ignores
 node_modules/
 .next/
+out/
+skoolms-frontend.zip
 .env*.local
 .DS_Store
+out.zip
+

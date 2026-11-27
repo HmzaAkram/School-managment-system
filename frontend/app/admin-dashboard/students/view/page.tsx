@@ -1,7 +1,8 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { 
   ArrowLeft, User, Phone, Mail, MapPin, Calendar, Award, 
   CheckCircle2, Clock, AlertCircle, DollarSign, BookOpen, 
@@ -12,15 +13,20 @@ import { formatMoney, useMarket, useSchoolCurrency, whatsappLink } from "@/lib/m
 import { useBodyScrollLock } from "@/lib/use-body-scroll-lock";
 import { ModalPortal } from "@/components/ui/modal-portal";
 
-interface Props {
-  params: Promise<{ id: string }>;
+// Static export (Hostinger shared hosting) can't build /students/[id], so the
+// id comes from the query string: /admin-dashboard/students/view/?id=5
+export default function StudentDetailPage() {
+  return (
+    <Suspense fallback={null}>
+      <StudentDetail />
+    </Suspense>
+  );
 }
 
-export default function StudentDetailPage({ params }: Props) {
+function StudentDetail() {
   const currency = useSchoolCurrency();
   const market = useMarket();
-  const resolvedParams = use(params);
-  const studentId = resolvedParams.id;
+  const studentId = useSearchParams().get("id") ?? "";
 
   const [studentData, setStudentData] = useState<any>(null);
   const [diaries, setDiaries] = useState<any[]>([]);

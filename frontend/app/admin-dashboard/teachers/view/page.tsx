@@ -1,7 +1,8 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { 
   ArrowLeft, User, Phone, Mail, MapPin, Calendar, Award, 
   CheckCircle2, Clock, DollarSign, BookOpen, 
@@ -11,14 +12,18 @@ import {
 import { apiFetch } from "@/lib/api";
 import { formatMoney, useSchoolCurrency } from "@/lib/market";
 
-interface Props {
-  params: Promise<{ id: string }>;
+// Static export: the id comes from the query string, /admin-dashboard/teachers/view/?id=5
+export default function TeacherDetailPage() {
+  return (
+    <Suspense fallback={null}>
+      <TeacherDetail />
+    </Suspense>
+  );
 }
 
-export default function TeacherDetailPage({ params }: Props) {
+function TeacherDetail() {
   const currency = useSchoolCurrency();
-  const resolvedParams = use(params);
-  const teacherId = resolvedParams.id;
+  const teacherId = useSearchParams().get("id") ?? "";
 
   const [teacherData, setTeacherData] = useState<any>(null);
   const [timetable, setTimetable] = useState<any[]>([]);

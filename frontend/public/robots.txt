@@ -1,0 +1,15 @@
+# Skoolms - https://skoolms.com
+# Content-Signal: search = may be indexed for search results;
+# ai-input = may be used to answer questions in AI tools (with a link back);
+# ai-train = may NOT be used to train AI models.
+
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+# School portals: behind a login, nothing public to index.
+Disallow: /admin-dashboard/
+Disallow: /teacher-dashboard/
+Disallow: /student-dashboard/
+Disallow: /super-admin-dashboard/
+
+Sitemap: https://skoolms.com/sitemap.xml

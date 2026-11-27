@@ -1,0 +1,31 @@
+# Skoolms
+
+> Skoolms is school management software for schools in Pakistan. It runs fee invoices and bank challans, attendance, exams and results, staff records and timetables, and sends one-tap WhatsApp reminders to parents in English, Urdu or Roman Urdu. Parents don't need to install an app. Schools sign up through a demo with the Skoolms team.
+
+- Website: https://skoolms.com
+- Book a demo (WhatsApp): https://wa.me/923152123010
+- Email: hello@skoolms.com
+- Phone / WhatsApp: +92 315 2123010
+
+## Pages
+
+- [Home](https://skoolms.com/index.md): What Skoolms does, features and how schools get started (Markdown)
+- [About](https://skoolms.com/about/): About the company
+- [Contact](https://skoolms.com/contact/): Email, WhatsApp and the contact form
+- [Terms of Service](https://skoolms.com/terms/): Terms for schools using Skoolms
+- [Privacy Policy](https://skoolms.com/privacy/): How school, student and parent data is handled
+
+## Features
+
+- Student management: profiles with class, parent contacts, attendance and fee status
+- Attendance: mark by class in about a minute; alert absent students' parents on WhatsApp
+- Fees: monthly invoices for every class, 3-part bank challans, payment records, a live list of defaulters and WhatsApp reminders for overdue fees
+- Exams and results: exam terms, date sheets, marks entry and results
+- Communication: notices, homework diaries and a parent portal
+- Staff: teacher profiles, subjects, timetables and daily staff attendance
+- Reports: dashboards for attendance, fee collection and exam results
+- Portals for principals/admins, teachers and students
+
+## Optional
+
+- [Sign in](https://skoolms.com/login/): Login for schools that already use Skoolms (not public content)

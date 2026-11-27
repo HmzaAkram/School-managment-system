@@ -1,8 +1,5 @@
 import type { Metadata, Viewport } from 'next'
 import { Sora, DM_Sans } from 'next/font/google'
-// Already a client component; `dynamic(..., { ssr: false })` is not allowed in a
-// Server Component like this layout and stopped the app from compiling.
-import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
 const sora = Sora({
@@ -28,6 +25,9 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://skoolms.com'),
+  // './' resolves to each page's own URL, so every page gets its own canonical.
+  alternates: { canonical: './' },
   title: 'Skoolms — School Management System',
   description: 'School management that works on WhatsApp. Manage students, fees, attendance, staff and results in one place, and remind parents in one tap.',
   icons: {
@@ -58,7 +58,6 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         {children}
-        <Analytics />
       </body>
     </html>
   )

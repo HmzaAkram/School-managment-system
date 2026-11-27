@@ -12,6 +12,29 @@
  *   NEXT_PUBLIC_SALES_PHONE_AE=+971501234567  (sales WhatsApp for that country)
  */
 
+/**
+ * Company details shown on the public site and in its structured data (JSON-LD).
+ * Keep public/llms.txt, public/index.md and public/sitemap.xml in step with these.
+ */
+export const SITE = {
+  name: "Skoolms",
+  url: "https://skoolms.com",
+  email: "hello@skoolms.com",
+  /** Where the company is based. Add the city here, e.g. "Lahore". */
+  locality: "",
+  country: "Pakistan",
+  countryCode: "PK",
+  description:
+    "School management software for Pakistan: fee invoices and bank challans, attendance, exams and results, staff records, and one-tap WhatsApp reminders to parents in their own language.",
+  /** Public social/directory profile URLs (schema.org sameAs). Empty until they exist. */
+  sameAs: [] as string[],
+};
+
+/** "Lahore, Pakistan", or just "Pakistan" while no city is set. */
+export function siteLocation(): string {
+  return [SITE.locality, SITE.country].filter(Boolean).join(", ");
+}
+
 export interface PublicMarket {
   code: string;
   name: string;

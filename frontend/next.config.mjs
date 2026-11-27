@@ -1,13 +1,16 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Build plain HTML/JS into `out/` for Hostinger shared hosting (no Node.js).
+  // trailingSlash makes /login -> login/index.html, which Apache serves directly.
+  output: 'export',
+  trailingSlash: true,
   typescript: {
     ignoreBuildErrors: true,
   },
   images: {
-    formats: ['image/avif', 'image/webp'],
-    minimumCacheTTL: 31536000,
+    // No image-optimisation server on static hosting.
+    unoptimized: true,
   },
-  compress: true,
   poweredByHeader: false,
   reactStrictMode: true,
   experimental: {

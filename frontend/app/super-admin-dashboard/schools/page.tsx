@@ -549,7 +549,7 @@ export default function SchoolsPage() {
                       <td className="py-4 px-5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           <Link
-                            href={`/super-admin-dashboard/schools/${school.id}`}
+                            href={`/super-admin-dashboard/schools/view/?id=${school.id}`}
                             className="px-2.5 py-1.5 rounded-lg bg-[#FAF3E5] border border-[#EBE5D9] text-[#996B1E] font-bold text-[11px] hover:bg-[#F3EBD9] transition-all flex items-center gap-1 shadow-xs"
                             title="View School Profile"
                           >

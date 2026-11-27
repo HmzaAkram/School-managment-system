@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Twitter, Linkedin, Instagram, Phone } from "lucide-react";
-import { demoHref, publicMarket } from "@/lib/site";
+import { Phone, Mail, MessageCircle } from "lucide-react";
+import { SITE, demoHref, publicMarket, siteLocation } from "@/lib/site";
 
 const companyLinks = [
   { label: "About Us",   href: "/about" },
@@ -34,17 +34,6 @@ export default function Footer() {
             <p className="text-sm leading-relaxed" style={{ color: "#A09A91" }}>
               The modern school management platform designed for the next generation of educators.
             </p>
-            <div className="flex items-center gap-4">
-              <a href="#" className="transition-colors p-2 rounded-lg hover:bg-white/10" style={{ color: "#706B62" }}>
-                <Twitter size={18} />
-              </a>
-              <a href="#" className="transition-colors p-2 rounded-lg hover:bg-white/10" style={{ color: "#706B62" }}>
-                <Linkedin size={18} />
-              </a>
-              <a href="#" className="transition-colors p-2 rounded-lg hover:bg-white/10" style={{ color: "#706B62" }}>
-                <Instagram size={18} />
-              </a>
-            </div>
           </div>
 
           {/* Pages */}
@@ -70,17 +59,34 @@ export default function Footer() {
           {/* Contact */}
           <div className="flex flex-col gap-4">
             <h4 className="font-sora font-semibold text-white mb-1">Contact</h4>
-            <span className="text-sm" style={{ color: "#A09A91" }}>hello@skoolms.app</span>
+            <a
+              href={`mailto:${SITE.email}`}
+              className="text-sm inline-flex items-center gap-1.5 transition-colors"
+              style={{ color: "#A09A91" }}
+            >
+              <Mail size={14} style={{ color: "#C4993C" }} />
+              {SITE.email}
+            </a>
+            {publicMarket().salesPhone && (
+              <a
+                href={`tel:${publicMarket().salesPhone!.replace(/[^\d+]/g, "")}`}
+                className="text-sm inline-flex items-center gap-1.5 transition-colors"
+                style={{ color: "#A09A91" }}
+              >
+                <Phone size={14} style={{ color: "#C4993C" }} />
+                {publicMarket().salesPhone}
+              </a>
+            )}
             <a
               href={demoHref()}
               rel="noopener noreferrer"
               className="text-sm inline-flex items-center gap-1.5 transition-colors"
               style={{ color: "#A09A91" }}
             >
-              <Phone size={14} style={{ color: "#C4993C" }} />
-              {publicMarket().salesPhone ?? "Book a demo"}
+              <MessageCircle size={14} style={{ color: "#C4993C" }} />
+              Book a demo on WhatsApp
             </a>
-            <span className="text-sm leading-relaxed" style={{ color: "#A09A91" }}>{publicMarket().name}</span>
+            <span className="text-sm leading-relaxed" style={{ color: "#A09A91" }}>{siteLocation()}</span>
           </div>
 
         </div>
@@ -91,8 +97,8 @@ export default function Footer() {
             © 2026 Skoolms. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
-            <a href="#" className="text-sm transition-colors" style={{ color: "#706B62" }}>Privacy Policy</a>
-            <a href="#" className="text-sm transition-colors" style={{ color: "#706B62" }}>Terms of Service</a>
+            <Link href="/privacy" className="text-sm transition-colors" style={{ color: "#706B62" }}>Privacy Policy</Link>
+            <Link href="/terms" className="text-sm transition-colors" style={{ color: "#706B62" }}>Terms of Service</Link>
           </div>
         </div>
       </div>

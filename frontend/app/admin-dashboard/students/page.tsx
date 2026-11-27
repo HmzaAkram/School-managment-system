@@ -230,7 +230,7 @@ export default function AdminStudents() {
                             {name.substring(0, 2).toUpperCase()}
                           </div>
                           <div>
-                            <Link href={`/admin-dashboard/students/${student.id}`} className="font-semibold text-slate-900 hover:text-primary transition-colors cursor-pointer">
+                            <Link href={`/admin-dashboard/students/view/?id=${student.id}`} className="font-semibold text-slate-900 hover:text-primary transition-colors cursor-pointer">
                               {name}
                             </Link>
                             <div className="text-xs text-slate-500 mt-0.5">{student.admission_number || `STD-${student.id}`}</div>
@@ -276,7 +276,7 @@ export default function AdminStudents() {
                       </td>
                       <td className="py-4 px-6 text-right">
                         <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <Link href={`/admin-dashboard/students/${student.id}`} className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors" title="View Profile">
+                          <Link href={`/admin-dashboard/students/view/?id=${student.id}`} className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors" title="View Profile">
                             <Eye size={16} />
                           </Link>
                           <button 

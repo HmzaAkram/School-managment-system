@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { Suspense, useEffect, useState, useMemo } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Building2,
   ArrowLeft,
@@ -41,10 +41,18 @@ import { formatMoney } from "@/lib/market";
 import { useBodyScrollLock } from "@/lib/use-body-scroll-lock";
 import { ModalPortal } from "@/components/ui/modal-portal";
 
+// Static export: the id comes from the query string, /super-admin-dashboard/schools/view/?id=5
 export default function SchoolProfilePage() {
-  const params = useParams();
+  return (
+    <Suspense fallback={null}>
+      <SchoolProfile />
+    </Suspense>
+  );
+}
+
+function SchoolProfile() {
   const router = useRouter();
-  const schoolId = params?.id;
+  const schoolId = useSearchParams().get("id");
 
   const [schoolData, setSchoolData] = useState<any>(null);
   const [stats, setStats] = useState<any>(null);
