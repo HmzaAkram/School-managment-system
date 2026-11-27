@@ -1,7 +1,0 @@
-{
-  "host": "YOUR-SERVER-IP (hPanel -> Advanced -> SSH Access)",
-  "port": 65002,
-  "user": "u290660226",
-  "publicHtml": "~/domains/skoolms.com/public_html",
-  "backendDir": "~/skoolms-backend"
-}
