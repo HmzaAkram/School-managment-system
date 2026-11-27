@@ -1,18 +1,28 @@
-# Apache config for the static Next.js export on Hostinger (copied into out/ on build).
+# Apache/LiteSpeed config for the static Next.js export on Hostinger.
+# Copied into out/ on build and uploaded with the site to public_html/.
+# scripts/serve-out.mjs reads the top-level "Header always set" lines below so
+# the same headers can be tested locally before deploying.
 Options -MultiViews -Indexes
 DirectoryIndex index.html
 
 RewriteEngine On
 
-# Force HTTPS
+# ── Canonical host and protocol: https://skoolms.com (no www) ──────────────
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-# AI agents that ask for Markdown (Accept: text/markdown) get the homepage as Markdown.
+# ── Old pages (301) ─────────────────────────────────────────────────────────
+# /classes and /events were template pages about a single school, not the product.
+RewriteRule ^(classes|events)/?$ /features/ [L,R=301]
+
+# ── AI agents that ask for Markdown get the homepage as Markdown ───────────
 RewriteCond %{HTTP:Accept} text/markdown [NC]
 RewriteRule ^(index\.html)?$ /index.md [L]
 
-# /login -> /login/ (pages are built as folder/index.html)
+# ── /login -> /login/ (pages are built as folder/index.html) ───────────────
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_URI} !/$
 RewriteCond %{REQUEST_FILENAME}/index.html -f
@@ -22,16 +32,36 @@ ErrorDocument 404 /404.html
 
 AddType "text/markdown; charset=utf-8" .md
 AddType "text/plain; charset=utf-8" .txt
+AddType "application/xml; charset=utf-8" .xml
 
+# ── Compression (LiteSpeed also compresses on its own; this covers Apache) ─
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/markdown text/javascript application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# ── Security headers ───────────────────────────────────────────────────────
+# CSP: the static export needs inline scripts and styles ('unsafe-inline').
+# connect-src allows only this site, the API and Google Analytics. If a page
+# ever breaks with a "Content Security Policy" error in the browser console,
+# the API or service it calls must be added to connect-src (or img-src).
 <IfModule mod_headers.c>
-  # Point agents at the site summary from every page (RFC 8288 Link header).
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "DENY"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.skoolms.com https://www.googletagmanager.com https://*.google-analytics.com; font-src 'self' data:; connect-src 'self' https://api.skoolms.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+</IfModule>
+
+# ── Agent discovery: point to the site summary (RFC 8288 Link header) ──────
+<IfModule mod_headers.c>
   <FilesMatch "^index\.(html|md)$">
-    Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+    Header set Link "</llms.txt>; rel=describedby"
     Header append Vary Accept
   </FilesMatch>
 </IfModule>
 
-# Cache hashed build assets for a year, never cache HTML
+# ── Caching: hashed build assets for a year, HTML always revalidated ───────
 <IfModule mod_headers.c>
   <FilesMatch "\.(js|css|woff2?)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
@@ -39,7 +69,7 @@ AddType "text/plain; charset=utf-8" .txt
   <FilesMatch "\.(png|jpg|jpeg|svg|webp|avif|ico|mp4)$">
     Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
-  <FilesMatch "\.html$">
+  <FilesMatch "\.(html|txt|md|xml)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>

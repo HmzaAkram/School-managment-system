@@ -1,105 +1,109 @@
 import Link from "next/link";
 import { Phone, Mail, MessageCircle } from "lucide-react";
-import { SITE, demoHref, publicMarket, siteLocation } from "@/lib/site";
+import { SITE, demoWhatsAppLink, publicMarket, siteLocation } from "@/lib/site";
+import { FEATURES } from "@/lib/marketing/features";
+import { AUDIENCES } from "@/lib/marketing/audiences";
 
-const companyLinks = [
-  { label: "About Us",   href: "/about" },
-  { label: "Events",     href: "/events" },
-  { label: "Careers",    href: "#" },
-  { label: "Press",      href: "#" },
-];
-
-const pages = [
-  { label: "Home",    href: "/" },
-  { label: "About",   href: "/about" },
-  { label: "Events",  href: "/events" },
-  { label: "Classes", href: "/classes" },
-  { label: "Contact", href: "/contact" },
+const columns: { title: string; links: { label: string; href: string }[] }[] = [
+  {
+    title: "Product",
+    links: [
+      { label: "All features", href: "/features/" },
+      ...FEATURES.slice(0, 6).map((f) => ({ label: f.name, href: `/features/${f.slug}/` })),
+    ],
+  },
+  {
+    title: "Who it's for",
+    links: [
+      ...AUDIENCES.map((a) => ({ label: a.label, href: `/for/${a.slug}/` })),
+      { label: "Schools in Pakistan", href: "/school-management-software/" },
+    ],
+  },
+  {
+    title: "Resources",
+    links: [
+      { label: "Pricing", href: "/pricing/" },
+      { label: "FAQ", href: "/faq/" },
+      { label: "Blog", href: "/blog/" },
+      { label: "Log in", href: "/login/" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "About", href: "/about/" },
+      { label: "Contact and demo", href: "/contact/" },
+      { label: "Privacy Policy", href: "/privacy/" },
+      { label: "Terms of Service", href: "/terms/" },
+    ],
+  },
 ];
 
 export default function Footer() {
+  const phone = publicMarket().salesPhone;
+  const whatsapp = demoWhatsAppLink();
+
   return (
-    <footer id="contact" className="pt-20 pb-10" style={{ backgroundColor: "#23201B", borderTop: "1px solid #3D382F" }}>
+    <footer className="pt-20 pb-10 bg-[#23201B] border-t border-[#3D382F] text-[#C9C3B8]">
       <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
-
-          {/* Brand */}
-          <div className="flex flex-col gap-6">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-primary flex items-center justify-center text-white font-bold text-sm shadow-[0_4px_14px_rgba(196,153,60,0.4)]">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-10 mb-16">
+          {/* Brand and contact */}
+          <div className="col-span-2 md:col-span-3 lg:col-span-2 flex flex-col gap-5">
+            <Link prefetch={false} href="/" className="flex items-center gap-3" aria-label="Skoolms home">
+              <span aria-hidden="true" className="w-9 h-9 rounded-xl bg-gradient-primary flex items-center justify-center text-[#23201B] font-bold text-sm">
                 SK
-              </div>
+              </span>
               <span className="font-sora font-bold text-lg text-white">Skoolms</span>
-            </div>
-            <p className="text-sm leading-relaxed" style={{ color: "#A09A91" }}>
-              The modern school management platform designed for the next generation of educators.
+            </Link>
+            <p className="text-sm leading-relaxed max-w-xs">
+              School management software for Pakistan: fees, attendance, results and WhatsApp messages to parents in one place.
             </p>
+            <ul className="flex flex-col gap-2 text-sm">
+              <li>
+                <a href={`mailto:${SITE.email}`} className="inline-flex items-center gap-2 hover:text-white">
+                  <Mail size={14} aria-hidden="true" className="text-[#D4A843]" />
+                  {SITE.email}
+                </a>
+              </li>
+              {phone && (
+                <li>
+                  <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="inline-flex items-center gap-2 hover:text-white">
+                    <Phone size={14} aria-hidden="true" className="text-[#D4A843]" />
+                    {phone}
+                  </a>
+                </li>
+              )}
+              {whatsapp && (
+                <li>
+                  <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-white">
+                    <MessageCircle size={14} aria-hidden="true" className="text-[#D4A843]" />
+                    Chat on WhatsApp
+                  </a>
+                </li>
+              )}
+              <li>{siteLocation()}</li>
+            </ul>
           </div>
 
-          {/* Pages */}
-          <div className="flex flex-col gap-4">
-            <h4 className="font-sora font-semibold text-white mb-1">Pages</h4>
-            {pages.map((l) => (
-              <Link key={l.label} href={l.href} className="text-sm transition-colors hover:translate-x-1 inline-block" style={{ color: "#A09A91" }}>
-                {l.label}
-              </Link>
-            ))}
-          </div>
-
-          {/* Company */}
-          <div className="flex flex-col gap-4">
-            <h4 className="font-sora font-semibold text-white mb-1">Company</h4>
-            {companyLinks.map((l) => (
-              <Link key={l.label} href={l.href} className="text-sm transition-colors hover:translate-x-1 inline-block" style={{ color: "#A09A91" }}>
-                {l.label}
-              </Link>
-            ))}
-          </div>
-
-          {/* Contact */}
-          <div className="flex flex-col gap-4">
-            <h4 className="font-sora font-semibold text-white mb-1">Contact</h4>
-            <a
-              href={`mailto:${SITE.email}`}
-              className="text-sm inline-flex items-center gap-1.5 transition-colors"
-              style={{ color: "#A09A91" }}
-            >
-              <Mail size={14} style={{ color: "#C4993C" }} />
-              {SITE.email}
-            </a>
-            {publicMarket().salesPhone && (
-              <a
-                href={`tel:${publicMarket().salesPhone!.replace(/[^\d+]/g, "")}`}
-                className="text-sm inline-flex items-center gap-1.5 transition-colors"
-                style={{ color: "#A09A91" }}
-              >
-                <Phone size={14} style={{ color: "#C4993C" }} />
-                {publicMarket().salesPhone}
-              </a>
-            )}
-            <a
-              href={demoHref()}
-              rel="noopener noreferrer"
-              className="text-sm inline-flex items-center gap-1.5 transition-colors"
-              style={{ color: "#A09A91" }}
-            >
-              <MessageCircle size={14} style={{ color: "#C4993C" }} />
-              Book a demo on WhatsApp
-            </a>
-            <span className="text-sm leading-relaxed" style={{ color: "#A09A91" }}>{siteLocation()}</span>
-          </div>
-
+          {columns.map((col) => (
+            <nav key={col.title} aria-label={col.title} className="flex flex-col gap-3">
+              <h2 className="font-sora font-semibold text-white text-sm mb-1">{col.title}</h2>
+              <ul className="flex flex-col gap-2.5">
+                {col.links.map((l) => (
+                  <li key={l.href}>
+                    <Link prefetch={false} href={l.href} className="text-sm hover:text-white transition-colors">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
 
-        {/* Bottom bar */}
-        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4" style={{ borderTop: "1px solid #3D382F" }}>
-          <p className="text-sm" style={{ color: "#706B62" }}>
-            © 2026 Skoolms. All rights reserved.
-          </p>
-          <div className="flex items-center gap-6">
-            <Link href="/privacy" className="text-sm transition-colors" style={{ color: "#706B62" }}>Privacy Policy</Link>
-            <Link href="/terms" className="text-sm transition-colors" style={{ color: "#706B62" }}>Terms of Service</Link>
-          </div>
+        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-[#3D382F] text-sm">
+          <p>© {new Date().getFullYear()} Skoolms. All rights reserved.</p>
+          <p>Made for schools in {SITE.country}.</p>
         </div>
       </div>
     </footer>

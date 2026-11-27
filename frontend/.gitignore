@@ -12,3 +12,5 @@ skoolms-frontend.zip
 .DS_Store
 out.zip
 
+scripts/deploy.config.json
+skoolms-backend.zip

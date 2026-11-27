@@ -1,33 +1,32 @@
-import Navbar from "@/components/landing/Navbar";
-import Footer from "@/components/landing/Footer";
+import PageShell from "@/components/marketing/PageShell";
+import Breadcrumbs from "@/components/marketing/Breadcrumbs";
 
-/** Shared layout for the Terms and Privacy pages: plain, readable long-form text. */
+/**
+ * Shared layout for the Terms and Privacy pages: plain, readable long-form text.
+ *
+ * LEGAL REVIEW: both pages are plain-language drafts written from how the
+ * product works. They have NOT been reviewed by a lawyer. Have them reviewed
+ * before relying on them, and update `updated` when the text changes.
+ */
 export default function LegalPage({
   title,
   updated,
+  path,
   children,
 }: {
   title: string;
   updated: string;
+  path: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#23201B]">
-      <Navbar />
-      <main className="flex-1 pt-32 pb-24">
-        <article
-          className="max-w-3xl mx-auto px-6
-            [&_h2]:font-sora [&_h2]:font-bold [&_h2]:text-xl [&_h2]:mt-12 [&_h2]:mb-4
-            [&_p]:leading-relaxed [&_p]:mb-4 [&_p]:text-[#4A453E]
-            [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-4 [&_ul]:space-y-2 [&_li]:text-[#4A453E] [&_li]:leading-relaxed
-            [&_a]:text-[#A37C27] [&_a]:underline"
-        >
-          <h1 className="font-sora font-extrabold text-4xl md:text-5xl leading-tight mb-3">{title}</h1>
-          <p className="!text-sm !text-[#8C877D] !mb-10">Last updated: {updated}</p>
-          {children}
-        </article>
-      </main>
-      <Footer />
-    </div>
+    <PageShell>
+      <article className="max-w-3xl mx-auto px-6 pt-12 pb-24">
+        <Breadcrumbs trail={[{ name: title, path }]} />
+        <h1 className="font-sora font-extrabold text-4xl md:text-5xl leading-tight text-[#23201B]">{title}</h1>
+        <p className="mt-3 mb-10 text-sm text-[#5C564D]">Last updated: {updated}</p>
+        <div className="sk-prose">{children}</div>
+      </article>
+    </PageShell>
   );
 }

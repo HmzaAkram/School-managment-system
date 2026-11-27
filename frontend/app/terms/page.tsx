@@ -1,16 +1,20 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage from "@/components/landing/LegalPage";
 import { SITE } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Terms of Service — Skoolms",
-  description: "The terms that apply to schools and their staff, students and parents using Skoolms.",
-};
+// LEGAL REVIEW: plain-language draft, not yet reviewed by a lawyer. See components/landing/LegalPage.tsx.
+
+export const metadata = pageMetadata({
+  title: "Terms of Service | Skoolms",
+  description:
+    "The terms that apply to schools using Skoolms and to their staff, students and parents: accounts, school data, WhatsApp messages, fees and liability.",
+  path: "/terms/",
+});
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of Service" updated="27 November 2026">
+    <LegalPage title="Terms of Service" updated="27 November 2026" path="/terms/">
       <p>
         These terms apply to everyone who uses Skoolms (&quot;we&quot;, &quot;us&quot;): the school that signs up, and the
         administrators, teachers, students and parents who use its portals. By using Skoolms you agree to them. If you

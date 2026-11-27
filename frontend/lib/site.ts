@@ -30,6 +30,25 @@ export const SITE = {
   sameAs: [] as string[],
 };
 
+/**
+ * Pricing: a one-time setup fee plus a monthly charge per enrolled student.
+ * Prices are quoted per school, so both are null and the site shows the model
+ * without numbers. TODO (owner): set them here if you decide to publish prices;
+ * the pricing estimator then shows real totals.
+ */
+export const PRICING: { currency: string; setupFee: number | null; perStudentMonthly: number | null } = {
+  currency: "PKR",
+  setupFee: null,
+  perStudentMonthly: null,
+};
+
+/**
+ * Real customer quotes for the home page. Leave empty until you have written
+ * permission to publish them: the section stays hidden while this is empty.
+ * TODO (owner): add real testimonials.
+ */
+export const TESTIMONIALS: { quote: string; name: string; role: string; school: string; city: string }[] = [];
+
 /** "Lahore, Pakistan", or just "Pakistan" while no city is set. */
 export function siteLocation(): string {
   return [SITE.locality, SITE.country].filter(Boolean).join(", ");

@@ -1,68 +1,22 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
+// Server component: scroll effects are CSS (.sk-reveal / .sk-settle), no JavaScript.
 import { TrendingUp, CheckCircle } from "lucide-react";
-import { formatMoney } from "@/lib/market";
+import { formatMoney } from "@/lib/money";
 import { publicMarket } from "@/lib/site";
 
 export default function DashboardPreview() {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from(".section-headline-dash", {
-        y: 50, opacity: 0, duration: 1.0, ease: "power3.out",
-        scrollTrigger: { trigger: ".section-headline-dash", start: "top 85%" },
-      });
-      gsap.fromTo(
-        "#dashboard-screen",
-        { scale: 0.94, opacity: 0.5 },
-        {
-          scale: 1, opacity: 1, ease: "none",
-          scrollTrigger: {
-            trigger: "#dashboard-preview",
-            start: "top 80%",
-            end: "top 20%",
-            scrub: 1,
-          },
-        }
-      );
-      gsap.to("#float-badge-1", {
-        y: -25, ease: "none",
-        scrollTrigger: {
-          trigger: "#dashboard-preview",
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 1.2,
-        },
-      });
-      gsap.to("#float-badge-2", {
-        y: -40, ease: "none",
-        scrollTrigger: {
-          trigger: "#dashboard-preview",
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 2,
-        },
-      });
-    }, sectionRef);
-    return () => ctx.revert();
-  }, []);
-
-  return (
-    <section id="dashboard-preview" ref={sectionRef} className="py-24 md:py-32 relative overflow-hidden" style={{ background: "linear-gradient(180deg, #23201B 0%, #2D2823 100%)" }}>
+return (
+    <section id="dashboard-preview" className="py-24 md:py-32 relative overflow-hidden" style={{ background: "linear-gradient(180deg, #23201B 0%, #2D2823 100%)" }}>
       {/* Background glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-[400px] rounded-full blur-[120px] opacity-20 pointer-events-none"
         style={{ background: "linear-gradient(135deg,#C4993C,#D4A843)" }} />
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
-        <div className="section-headline-dash text-center max-w-3xl mx-auto mb-16 md:mb-20">
+        <div className="sk-reveal section-headline-dash text-center max-w-3xl mx-auto mb-16 md:mb-20">
           <h2 className="font-sora font-bold text-white leading-tight mb-5" style={{ fontSize: "clamp(2.5rem,5vw,4rem)" }}>
             See <span className="text-gradient">Skoolms</span> in Action
           </h2>
-          <p className="text-lg md:text-xl leading-relaxed font-sans" style={{ color: "#A09A91" }}>
-            A modern, intuitive dashboard your entire team will love from day one.
+          <p className="text-lg md:text-xl leading-relaxed font-sans" style={{ color: "#C9C3B8" }}>
+            The principal's dashboard: students, attendance, fees and recent activity on one screen. (Illustration with sample data.)
           </p>
         </div>
 
@@ -79,8 +33,8 @@ export default function DashboardPreview() {
               <TrendingUp size={20} />
             </div>
             <div>
-              <div className="text-sm font-semibold text-white">Attendance Up 12%</div>
-              <div className="text-xs" style={{ color: "#A09A91" }}>vs last month</div>
+              <div className="text-sm font-semibold text-white">Class 9-A attendance marked</div>
+              <div className="text-xs" style={{ color: "#D9D4CC" }}>2 absent, parents alerted</div>
             </div>
           </div>
 
@@ -94,13 +48,13 @@ export default function DashboardPreview() {
               <CheckCircle size={20} />
             </div>
             <div>
-              <div className="text-sm font-semibold text-white">47 Fees Collected Today</div>
-              <div className="text-xs" style={{ color: "#A09A91" }}>All automated</div>
+              <div className="text-sm font-semibold text-white">Fee payment recorded</div>
+              <div className="text-xs" style={{ color: "#D9D4CC" }}>Defaulters list updated</div>
             </div>
           </div>
 
           {/* Laptop frame */}
-          <div id="dashboard-screen" className="relative mx-auto max-w-4xl">
+          <div id="dashboard-screen" className="sk-settle relative mx-auto max-w-4xl">
             {/* Screen */}
             <div className="border-[8px] rounded-t-[1.75rem] overflow-hidden shadow-[0_40px_100px_rgba(0,0,0,0.6)] w-full flex flex-col box-border" style={{ borderColor: "#3D382F", backgroundColor: "#23201B", aspectRatio: "16/9" }}>
               {/* Tabs bar */}
@@ -112,7 +66,7 @@ export default function DashboardPreview() {
                 </div>
                 <div className="flex-1 px-4 flex">
                   <div className="rounded-md h-5 w-full max-w-xs mx-auto flex items-center justify-center" style={{ backgroundColor: "#3D382F" }}>
-                    <span className="text-[9px] font-mono" style={{ color: "#A09A91" }}>dashboard.skoolms.app</span>
+                    <span className="text-[9px] font-mono" style={{ color: "#D9D4CC" }}>skoolms.com/admin-dashboard</span>
                   </div>
                 </div>
               </div>
@@ -122,13 +76,13 @@ export default function DashboardPreview() {
                 {/* Sidebar */}
                 <div className="w-44 hidden sm:flex flex-col p-3 gap-1" style={{ backgroundColor: "#FFFFFF", borderRight: "1px solid var(--color-border)" }}>
                   <div className="flex items-center gap-2 mb-3 p-1">
-                    <div className="w-6 h-6 rounded-md bg-gradient-primary flex items-center justify-center text-white text-[9px] font-bold">SK</div>
+                    <div className="w-6 h-6 rounded-md bg-gradient-primary flex items-center justify-center text-[#23201B] text-[9px] font-bold">SK</div>
                     <span className="text-[11px] font-bold" style={{ color: "var(--color-text)" }}>Skoolms</span>
                   </div>
                   {[["📊","Dashboard",true],["👨‍🎓","Students",false],["📋","Attendance",false],["💰","Fees",false],["💬","Messages",false],["📈","Reports",false]].map(([icon, label, active]) => (
                     <div key={label as string} className={`h-8 rounded-lg flex items-center px-2 gap-2`} style={active ? { backgroundColor: "var(--color-primary-soft)" } : {}}>
                       <span className="text-xs">{icon as string}</span>
-                      <span className={`text-[10px] font-medium`} style={{ color: active ? "var(--color-accent)" : "var(--color-text-muted)" }}>{label as string}</span>
+                      <span className={`text-[10px] font-medium`} style={{ color: active ? "#7A5A17" : "#5C564D" }}>{label as string}</span>
                     </div>
                   ))}
                 </div>
@@ -138,16 +92,16 @@ export default function DashboardPreview() {
                   <div className="flex justify-between items-center">
                     <div>
                       <div className="text-[11px] font-bold" style={{ color: "var(--color-text)" }}>Good morning, Principal! 👋</div>
-                      <div className="text-[9px]" style={{ color: "var(--color-text-muted)" }}>Skoolms Academy Dashboard</div>
+                      <div className="text-[9px]" style={{ color: "#5C564D" }}>Skoolms Academy Dashboard</div>
                     </div>
-                    <div className="w-7 h-7 rounded-full bg-gradient-primary flex items-center justify-center text-white text-[9px] font-bold">P</div>
+                    <div className="w-7 h-7 rounded-full bg-gradient-primary flex items-center justify-center text-[#23201B] text-[9px] font-bold">P</div>
                   </div>
                   <div className="grid grid-cols-4 gap-2">
                     {[["👨‍🎓","1,248","Students"],["📋","96.4%","Attendance"],["💰",formatMoney(4_800_000, publicMarket().currency, { compact: true }),"Fees"],["👨‍🏫","84","Staff"]].map(([icon,val,lbl]) => (
                       <div key={lbl as string} className="rounded-lg p-2 shadow-sm" style={{ backgroundColor: "#FFFFFF", border: "1px solid var(--color-border)" }}>
                         <div className="text-sm">{icon as string}</div>
                         <div className="text-[11px] font-bold" style={{ color: "var(--color-text)" }}>{val as string}</div>
-                        <div className="text-[9px]" style={{ color: "var(--color-text-muted)" }}>{lbl as string}</div>
+                        <div className="text-[9px]" style={{ color: "#5C564D" }}>{lbl as string}</div>
                       </div>
                     ))}
                   </div>
@@ -173,8 +127,8 @@ export default function DashboardPreview() {
                         <div key={t as string} className="flex gap-2 items-center">
                           <div className={`w-1.5 h-1.5 rounded-full ${dot as string} flex-shrink-0`} />
                           <div className="flex-1 min-w-0">
-                            <div className="text-[9px] truncate" style={{ color: "var(--color-text-muted)" }}>{t as string}</div>
-                            <div className="text-[8px]" style={{ color: "var(--color-text-muted)", opacity: 0.7 }}>{time as string} ago</div>
+                            <div className="text-[9px] truncate" style={{ color: "#5C564D" }}>{t as string}</div>
+                            <div className="text-[8px]" style={{ color: "#5C564D" }}>{time as string} ago</div>
                           </div>
                         </div>
                       ))}
