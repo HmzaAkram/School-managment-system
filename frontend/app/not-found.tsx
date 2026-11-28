@@ -1,38 +1,41 @@
-'use client';
+import type { Metadata } from "next";
+import Link from "next/link";
+import PageShell from "@/components/marketing/PageShell";
 
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
+export const metadata: Metadata = {
+  title: { absolute: "Page not found | Skoolms" },
+  description: "The page you were looking for isn't here.",
+  robots: { index: false },
+};
+
+const links = [
+  { href: "/", label: "Home page" },
+  { href: "/features/", label: "Features" },
+  { href: "/pricing/", label: "Pricing" },
+  { href: "/faq/", label: "FAQ" },
+  { href: "/contact/", label: "Book a demo" },
+  { href: "/login/", label: "Log in to your school" },
+];
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/5 to-accent/5 flex items-center justify-center px-4">
-      <div className="max-w-md text-center">
-        <div className="mb-8">
-          <div className="inline-block">
-            <div className="h-20 w-20 rounded-lg bg-primary/20 flex items-center justify-center text-4xl font-bold text-primary">
-              404
-            </div>
-          </div>
-        </div>
-
-        <h1 className="text-3xl font-bold text-foreground mb-2">Page Not Found</h1>
-        <p className="text-foreground/70 mb-8">
-          Sorry, we couldn't find the page you're looking for. It might have been moved or deleted.
+    <PageShell>
+      <section className="max-w-3xl mx-auto px-6 py-24 text-center">
+        <p className="font-mono text-sm font-bold text-[#7A5A17]">404</p>
+        <h1 className="mt-3 font-sora font-extrabold text-4xl md:text-5xl text-[#23201B]">We couldn&apos;t find that page</h1>
+        <p className="mt-5 text-lg text-[#4A453E]">
+          The link may be old, or the page may have moved. One of these should get you where you need to go:
         </p>
-
-        <div className="space-y-3">
-          <Link href="/">
-            <Button className="w-full bg-primary hover:bg-primary/90">
-              Go Back Home
-            </Button>
-          </Link>
-          <Link href="/contact">
-            <Button variant="outline" className="w-full">
-              Contact Support
-            </Button>
-          </Link>
-        </div>
-      </div>
-    </div>
+        <ul className="mt-10 grid sm:grid-cols-2 gap-3 text-left">
+          {links.map((l) => (
+            <li key={l.href}>
+              <Link href={l.href} className="block rounded-2xl border border-[#EBE5D9] bg-white px-5 py-4 font-semibold text-[#23201B] hover:border-[#C4993C]">
+                {l.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </PageShell>
   );
 }

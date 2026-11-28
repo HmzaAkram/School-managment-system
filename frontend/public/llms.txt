@@ -1,0 +1,51 @@
+# Skoolms
+
+> Skoolms is school management software (a school ERP) for schools in Pakistan. It runs fee invoices and 3-part bank challans, attendance, exams and results, staff records and timetables, and sends one-tap WhatsApp reminders to parents in English, Urdu or Roman Urdu. Parents don't need to install an app. Pricing is a one-time setup fee plus a monthly charge per enrolled student, quoted per school.
+
+- Website: https://skoolms.com
+- Book a demo: https://skoolms.com/contact/
+- WhatsApp: https://wa.me/923152123010
+- Email: hello@skoolms.com
+- Phone / WhatsApp: +92 315 2123010
+
+## Main pages
+
+- [Home](https://skoolms.com/index.md): What Skoolms does, in Markdown
+- [Features](https://skoolms.com/features/): All feature modules
+- [Pricing](https://skoolms.com/pricing/): Setup fee plus per-student monthly charge, with an estimator
+- [FAQ](https://skoolms.com/faq/): Setup, data safety, training, support, pricing, Urdu, slow internet
+- [Book a demo / Contact](https://skoolms.com/contact/)
+- [About](https://skoolms.com/about/)
+
+## Features
+
+- [Student records](https://skoolms.com/features/student-records/): profiles with class, parent contacts, attendance, fees and diary
+- [Attendance](https://skoolms.com/features/attendance/): by class on any phone, staff attendance, unmarked classes, absence alerts
+- [Fee management](https://skoolms.com/features/fee-management/): fee structures per class, bulk invoices, partial payments, bank challans, defaulters
+- [Exams and results](https://skoolms.com/features/exams-and-results/): exam terms, date sheets, marks entry, results
+- [Timetable](https://skoolms.com/features/timetable/)
+- [WhatsApp parent alerts](https://skoolms.com/features/whatsapp-parent-alerts/): fee reminders and absence alerts in English, Urdu, Roman Urdu
+- [Parent and student portal](https://skoolms.com/features/parent-portal/)
+- [Teacher portal](https://skoolms.com/features/teacher-portal/)
+- [Reports](https://skoolms.com/features/reports/)
+- [AI assistant](https://skoolms.com/features/ai-assistant/): questions about the school's own records, in English or Roman Urdu
+
+## Who it's for
+
+- [School owners](https://skoolms.com/for/school-owners/)
+- [Principals](https://skoolms.com/for/principals/)
+- [Teachers](https://skoolms.com/for/teachers/)
+- [Parents](https://skoolms.com/for/parents/)
+- [Schools in Pakistan, by city](https://skoolms.com/school-management-software/)
+
+## Guides
+
+- [How to move a school from paper registers to software](https://skoolms.com/blog/move-school-from-paper-registers-to-software/)
+- [How to track fee defaulters without chasing parents](https://skoolms.com/blog/track-fee-defaulters-without-chasing-parents/)
+- [What to look for in school management software in Pakistan](https://skoolms.com/blog/choosing-school-management-software-pakistan/)
+
+## Optional
+
+- [Terms of Service](https://skoolms.com/terms/)
+- [Privacy Policy](https://skoolms.com/privacy/)
+- [Sign in](https://skoolms.com/login/): for schools that already use Skoolms (not public content)

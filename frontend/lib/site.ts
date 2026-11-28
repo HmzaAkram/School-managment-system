@@ -12,6 +12,48 @@
  *   NEXT_PUBLIC_SALES_PHONE_AE=+971501234567  (sales WhatsApp for that country)
  */
 
+/**
+ * Company details shown on the public site and in its structured data (JSON-LD).
+ * Keep public/llms.txt, public/index.md and public/sitemap.xml in step with these.
+ */
+export const SITE = {
+  name: "Skoolms",
+  url: "https://skoolms.com",
+  email: "hello@skoolms.com",
+  /** Where the company is based. Add the city here, e.g. "Lahore". */
+  locality: "",
+  country: "Pakistan",
+  countryCode: "PK",
+  description:
+    "School management software for Pakistan: fee invoices and bank challans, attendance, exams and results, staff records, and one-tap WhatsApp reminders to parents in their own language.",
+  /** Public social/directory profile URLs (schema.org sameAs). Empty until they exist. */
+  sameAs: [] as string[],
+};
+
+/**
+ * Pricing: a one-time setup fee plus a monthly charge per enrolled student.
+ * Prices are quoted per school, so both are null and the site shows the model
+ * without numbers. TODO (owner): set them here if you decide to publish prices;
+ * the pricing estimator then shows real totals.
+ */
+export const PRICING: { currency: string; setupFee: number | null; perStudentMonthly: number | null } = {
+  currency: "PKR",
+  setupFee: null,
+  perStudentMonthly: null,
+};
+
+/**
+ * Real customer quotes for the home page. Leave empty until you have written
+ * permission to publish them: the section stays hidden while this is empty.
+ * TODO (owner): add real testimonials.
+ */
+export const TESTIMONIALS: { quote: string; name: string; role: string; school: string; city: string }[] = [];
+
+/** "Lahore, Pakistan", or just "Pakistan" while no city is set. */
+export function siteLocation(): string {
+  return [SITE.locality, SITE.country].filter(Boolean).join(", ");
+}
+
 export interface PublicMarket {
   code: string;
   name: string;

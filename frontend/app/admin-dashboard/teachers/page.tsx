@@ -241,7 +241,7 @@ export default function AdminTeachers() {
                             {(teacher.first_name?.[0] || "") + (teacher.last_name?.[0] || "")}
                           </div>
                           <div>
-                            <Link href={`/admin-dashboard/teachers/${teacher.id}`} className="font-semibold text-slate-900 group-hover:text-primary transition-colors cursor-pointer">
+                            <Link href={`/admin-dashboard/teachers/view/?id=${teacher.id}`} className="font-semibold text-slate-900 group-hover:text-primary transition-colors cursor-pointer">
                               {teacher.name}
                             </Link>
                             <div className="text-xs text-slate-500 mt-0.5">{teacher.employee_id}</div>
@@ -294,7 +294,7 @@ export default function AdminTeachers() {
                       <td className="py-4 px-6 text-right">
                         <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                           <Link 
-                            href={`/admin-dashboard/teachers/${teacher.id}`}
+                            href={`/admin-dashboard/teachers/view/?id=${teacher.id}`}
                             className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors" 
                             title="View Profile"
                           >

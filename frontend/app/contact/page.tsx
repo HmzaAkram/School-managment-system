@@ -1,161 +1,90 @@
-"use client";
+import { Suspense } from "react";
+import { Mail, Phone, MapPin, MessageCircle } from "lucide-react";
+import PageShell from "@/components/marketing/PageShell";
+import PageHero from "@/components/marketing/PageHero";
+import DemoForm from "@/components/marketing/DemoForm";
+import JsonLd from "@/components/marketing/JsonLd";
+import { WhatsAppButton } from "@/components/marketing/Buttons";
+import { SITE, publicMarket, siteLocation } from "@/lib/site";
+import { pageMetadata, ORG_ID, absoluteUrl } from "@/lib/seo";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
-import Navbar from "@/components/landing/Navbar";
-import Footer from "@/components/landing/Footer";
-import { Mail, Phone, MapPin, Clock, Send } from "lucide-react";
+export const metadata = pageMetadata({
+  title: "Book a Demo of Skoolms School Software | Contact",
+  description:
+    "Book a free demo of Skoolms school management software, or contact our team on WhatsApp or email. Tell us your school, city and number of students.",
+  path: "/contact/",
+});
 
-export default function Contact() {
-  const [form, setForm] = useState({ name: "", email: "", school: "", message: "" });
-  const [sent, setSent] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSent(true);
-  };
-
-  const contactInfo = [
-    { icon: <Mail size={20} className="text-primary" />, label: "Email", value: "hello@skoolms.app" },
-    { icon: <Phone size={20} className="text-primary" />, label: "Phone", value: "+1 (555) 123-4567" },
-    { icon: <MapPin size={20} className="text-primary" />, label: "Address", value: "123 Education Lane, San Francisco, CA 94111" },
-    { icon: <Clock size={20} className="text-primary" />, label: "Support Hours", value: "Mon–Fri, 9 AM – 6 PM PST" },
-  ];
-
+export default function ContactPage() {
+  const phone = publicMarket().salesPhone;
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FE]">
-      <Navbar />
+    <PageShell>
+      <PageHero
+        eyebrow="Book a demo"
+        title="Book a demo or talk to our team"
+        lead="Tell us about your school and we'll show you Skoolms working with your own classes, fees and parents, and send you a quote for your number of students."
+        trail={[{ name: "Contact", path: "/contact/" }]}
+      />
 
-      <main className="flex-1 pt-20">
-        {/* Hero */}
-        <section className="pt-20 pb-24 bg-white relative overflow-hidden">
-          <div className="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full opacity-10 pointer-events-none translate-y-1/3 -translate-x-1/4"
-            style={{ background: "linear-gradient(135deg,#06B6D4,#3B4FE8)", filter: "blur(80px)" }} />
+      <section className="max-w-6xl mx-auto px-6 py-16 grid lg:grid-cols-[1.4fr_1fr] gap-12 items-start">
+        <div>
+          <h2 className="font-sora font-bold text-2xl text-[#23201B] mb-6">Request a demo</h2>
+          {/* useSearchParams (students= from the pricing page) needs a Suspense boundary in a static export. */}
+          <Suspense fallback={<div className="h-[640px] rounded-3xl bg-white border border-[#EBE5D9]" />}>
+            <DemoForm />
+          </Suspense>
+        </div>
 
-          <div className="max-w-7xl mx-auto px-6 text-center relative z-10">
-            <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-              <span className="inline-block font-mono text-xs uppercase tracking-[0.15em] px-3 py-1 rounded-full mb-6" style={{ backgroundColor: "rgba(59,79,232,0.08)", color: "#3B4FE8" }}>
-                Get In Touch
-              </span>
-              <h1 className="font-sora font-extrabold text-slate-900 leading-tight mb-6" style={{ fontSize: "clamp(3rem,6vw,5rem)" }}>
-                We'd Love to{" "}
-                <span className="text-gradient">Hear From You</span>
-              </h1>
-              <p className="text-lg md:text-xl text-slate-500 max-w-2xl mx-auto">
-                Have a question? Want a demo? Just want to say hello? We're here to help.
-              </p>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* Contact section */}
-        <section id="contact" className="py-24">
-          <div className="max-w-6xl mx-auto px-6">
-            <div className="grid lg:grid-cols-2 gap-14">
-
-              {/* Form */}
-              <motion.div initial={{ opacity: 0, x: -50 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.9 }}>
-                <h2 className="font-sora font-bold text-slate-900 text-3xl mb-8">Send a Message</h2>
-
-                {sent ? (
-                  <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-10 text-center">
-                    <div className="text-5xl mb-4">✅</div>
-                    <h3 className="font-sora font-bold text-slate-900 text-xl mb-2">Message Sent!</h3>
-                    <p className="text-slate-500">We'll get back to you within 1 business day.</p>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="bg-white rounded-3xl border border-slate-100 shadow-sm p-8 space-y-6">
-                    <div className="grid sm:grid-cols-2 gap-5">
-                      {[
-                        { key: "name", label: "Your Name", type: "text", placeholder: "Ahmad Raza" },
-                        { key: "email", label: "Email Address", type: "email", placeholder: "ahmad@school.edu" },
-                      ].map((f) => (
-                        <div key={f.key}>
-                          <label className="block text-sm font-semibold text-slate-700 mb-2">{f.label}</label>
-                          <input
-                            type={f.type}
-                            placeholder={f.placeholder}
-                            value={(form as any)[f.key]}
-                            onChange={(e) => setForm((prev) => ({ ...prev, [f.key]: e.target.value }))}
-                            required
-                            className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
-                          />
-                        </div>
-                      ))}
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-semibold text-slate-700 mb-2">School Name</label>
-                      <input
-                        type="text"
-                        placeholder="Skoolms Academy"
-                        value={form.school}
-                        onChange={(e) => setForm((p) => ({ ...p, school: e.target.value }))}
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-semibold text-slate-700 mb-2">Message</label>
-                      <textarea
-                        rows={5}
-                        placeholder="Tell us about your school and what you're looking for..."
-                        value={form.message}
-                        onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
-                        required
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all resize-none"
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="w-full py-4 rounded-xl bg-gradient-primary text-white font-bold text-base shadow-[0_8px_24px_rgba(59,79,232,0.25)] hover:shadow-[0_16px_40px_rgba(59,79,232,0.35)] hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2"
-                    >
-                      <Send size={18} /> Send Message
-                    </button>
-                  </form>
-                )}
-              </motion.div>
-
-              {/* Info */}
-              <motion.div initial={{ opacity: 0, x: 50 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.9 }} className="flex flex-col gap-8">
+        <aside className="space-y-6" aria-labelledby="contact-details">
+          <h2 id="contact-details" className="font-sora font-bold text-2xl text-[#23201B]">Contact details</h2>
+          <ul className="space-y-4">
+            <li className="flex gap-4 rounded-2xl bg-white border border-[#EBE5D9] p-5">
+              <Mail size={20} aria-hidden="true" className="text-[#7A5A17] mt-0.5" />
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wide text-[#5C564D]">Email</p>
+                <a href={`mailto:${SITE.email}`} className="font-medium text-[#23201B] hover:underline">{SITE.email}</a>
+              </div>
+            </li>
+            {phone && (
+              <li className="flex gap-4 rounded-2xl bg-white border border-[#EBE5D9] p-5">
+                <Phone size={20} aria-hidden="true" className="text-[#7A5A17] mt-0.5" />
                 <div>
-                  <h2 className="font-sora font-bold text-slate-900 text-3xl mb-4">Contact Information</h2>
-                  <p className="text-slate-500 leading-relaxed">
-                    Whether you have a quick question or need a full demo of the platform — our team is ready to help you.
-                  </p>
+                  <p className="text-xs font-bold uppercase tracking-wide text-[#5C564D]">Phone / WhatsApp</p>
+                  <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="font-medium text-[#23201B] hover:underline">{phone}</a>
                 </div>
+              </li>
+            )}
+            <li className="flex gap-4 rounded-2xl bg-white border border-[#EBE5D9] p-5">
+              <MapPin size={20} aria-hidden="true" className="text-[#7A5A17] mt-0.5" />
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wide text-[#5C564D]">Location</p>
+                <p className="font-medium text-[#23201B]">{siteLocation()}</p>
+              </div>
+            </li>
+          </ul>
 
-                <div className="space-y-4">
-                  {contactInfo.map((info, i) => (
-                    <div key={i} className="flex items-start gap-4 p-5 bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-[0_8px_24px_rgba(59,79,232,0.06)] transition-shadow">
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: "rgba(59,79,232,0.08)" }}>
-                        {info.icon}
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-slate-400 uppercase tracking-wide mb-0.5">{info.label}</div>
-                        <div className="text-slate-700 font-medium text-sm">{info.value}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* CTA card */}
-                <div className="bg-gradient-primary rounded-2xl p-8 text-white relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-white/10 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-                  <h3 className="font-sora font-bold text-xl mb-2 relative z-10">Book a Free Demo</h3>
-                  <p className="text-white/80 text-sm mb-5 relative z-10">See Skoolms in action with a personalized 30-minute walkthrough.</p>
-                  <button className="relative z-10 bg-white text-primary font-bold text-sm px-5 py-2.5 rounded-xl hover:shadow-lg transition-shadow">
-                    Schedule Demo →
-                  </button>
-                </div>
-              </motion.div>
+          {phone && (
+            <div className="rounded-3xl bg-[#23201B] text-white p-7">
+              <MessageCircle size={28} aria-hidden="true" className="text-[#D4A843]" />
+              <h3 className="mt-3 font-sora font-bold text-xl">Prefer WhatsApp?</h3>
+              <p className="mt-2 text-[#D9D4CC]">Send us a message and we&apos;ll reply on WhatsApp.</p>
+              <div className="mt-5">
+                <WhatsAppButton />
+              </div>
             </div>
-          </div>
-        </section>
-      </main>
+          )}
+        </aside>
+      </section>
 
-      <Footer />
-    </div>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ContactPage",
+          url: absoluteUrl("/contact/"),
+          name: "Contact Skoolms",
+          about: { "@id": ORG_ID },
+        }}
+      />
+    </PageShell>
   );
 }

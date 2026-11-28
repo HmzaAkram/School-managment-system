@@ -465,7 +465,7 @@ export default function ParentAlertsPage() {
                       {row.parent.phone ? (
                         <div className="text-xs font-mono text-slate-500">{row.parent.phone}</div>
                       ) : (
-                        <Link href={`/admin-dashboard/students/${row.student_id}`} className="text-xs text-amber-700 font-semibold underline">
+                        <Link href={`/admin-dashboard/students/view/?id=${row.student_id}`} className="text-xs text-amber-700 font-semibold underline">
                           No phone number: add one
                         </Link>
                       )}
